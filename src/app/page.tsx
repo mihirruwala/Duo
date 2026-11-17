@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { Built } from "@/features/landing/built";
 import { DayForTwo } from "@/features/landing/day-for-two";
 import { Hero } from "@/features/landing/hero";
+import { LobbyLights } from "@/features/landing/lobby-lights";
 import { Moments } from "@/features/landing/moments";
 import { Preloader } from "@/features/landing/preloader";
 
@@ -27,6 +28,7 @@ export default async function LandingPage() {
   return (
     <div className="relative bg-[oklch(0.13_0.02_300)]">
       <Preloader />
+      <LobbyLights />
       <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[oklch(0.13_0.02_300/85%)] to-transparent pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" aria-label="DUO home">

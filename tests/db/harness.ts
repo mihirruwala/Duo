@@ -56,7 +56,7 @@ const SUPABASE_STUB = `
   $$;
   grant usage on schema realtime to anon, authenticated, service_role;
   grant select, insert on realtime.messages to authenticated;
-  grant usage on sequence realtime.messages_id_seq to authenticated;
+  grant usage on sequence realtime.messages_id_seq to anon, authenticated;
   grant execute on function realtime.topic() to anon, authenticated;
 
   -- Storage (subset).
