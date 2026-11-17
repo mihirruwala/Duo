@@ -116,23 +116,35 @@ export function MessageList({
   }, [state.hasMoreOlder, loadingOlder, chat.loadOlder]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const jump = useCallback(
-    async (id: string) => {
+    async (id: string, smooth = true) => {
       // Stop following the newest message, or the auto-scroll would pull us straight back down.
       pinned.current = false;
       const ok = await chat.ensureLoaded(id);
       if (!ok) return toast.error("That message is no longer available.");
-      pinned.current = false;
-      requestAnimationFrame(() => {
-        document.getElementById(`msg-${id}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
-        setHighlight(id);
-        setTimeout(() => setHighlight((h) => (h === id ? null : h)), 1800);
-      });
+      // Two frames: let a freshly opened list finish its own scroll-to-newest first.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const el = document.getElementById(`msg-${id}`);
+          const box = scrollRef.current;
+          if (!el || !box) return;
+          pinned.current = false;
+          if (smooth) el.scrollIntoView({ block: "center", behavior: "smooth" });
+          else {
+            const r = el.getBoundingClientRect();
+            const b = box.getBoundingClientRect();
+            box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+          }
+          setHighlight(id);
+          setTimeout(() => setHighlight((h) => (h === id ? null : h)), 1800);
+        }),
+      );
     },
     [chat.ensureLoaded], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
+  // A search result: jump straight there (no smooth scroll racing the list's first layout).
   useEffect(() => {
-    if (jumpTo && state.loaded) void jump(jumpTo.id);
+    if (jumpTo && state.loaded) void jump(jumpTo.id, false);
   }, [jumpTo, state.loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // "Sent / Delivered / Read" under my latest confirmed message.
