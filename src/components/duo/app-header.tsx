@@ -9,7 +9,9 @@ export function AppHeader({ name, hue }: { name: string; hue: number }) {
         <Wordmark size="sm" />
         <span className="sr-only">: your rooms</span>
       </Link>
-      <UserMenu name={name} hue={hue} />
+      <span className="rounded-full border border-white/10 bg-black/25 p-0.5 backdrop-blur-xl">
+        <UserMenu name={name} hue={hue} />
+      </span>
     </header>
   );
 }

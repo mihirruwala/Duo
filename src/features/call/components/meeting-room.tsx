@@ -48,6 +48,7 @@ import { CallFunOverlay, useCallFun } from "../fun/call-fun";
 import { DrawTogetherOverlay, useDrawTogether } from "../fun/draw-together";
 import { beginCallSummary } from "../call-summary";
 import { JoinMoment } from "./join-moment";
+import { Ambient } from "@/components/duo/ambient";
 import { CallPip, pipSupported, useCallPip } from "../pip/call-pip";
 import { CallControls } from "./call-controls";
 import { CallStage, useCallPin, type StageContent } from "./call-stage";
@@ -235,12 +236,13 @@ export function MeetingRoom({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-40 flex flex-col bg-background transition-[padding] duration-200",
+        "fixed inset-0 z-40 isolate flex flex-col bg-[oklch(0.13_0.02_300)] transition-[padding] duration-200",
         // Make room for the chat docked on the right (DOCKED_WIDTH in dock-store.ts).
         dock.open && "lg:pr-[380px]",
       )}
       data-testid="meeting-room"
     >
+      <Ambient intensity={0.7} className="absolute" />
       {room ? (
         <RoomContext.Provider value={room}>
           <ControlProvider roomId={roomId}>
@@ -535,7 +537,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
         <header className="flex items-center gap-3 px-4 pt-4 max-sm:pt-2 sm:px-6">
           <span className="flex min-w-0 items-center gap-2">
             <Lock className="size-4 shrink-0 text-mint" aria-hidden />
-            <h1 className="truncate text-lg font-bold">{roomName}</h1>
+            <h1 className="truncate font-display text-xl font-extrabold tracking-[-0.02em]">{roomName}</h1>
           </span>
           <EncryptionBadge />
           {remote && <PartnerModeChip mode={hangout.partnerMode} name={remote.name || partnerName || "Your person"} />}

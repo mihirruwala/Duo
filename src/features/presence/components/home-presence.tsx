@@ -6,7 +6,6 @@ import { createContext, use, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Bell, BellOff, PhoneCall } from "lucide-react";
 import { toast } from "sonner";
-import { DuoAvatar } from "@/components/duo/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getBrowserClient } from "@/lib/supabase/client";
@@ -163,43 +162,78 @@ export function AlertsControl() {
 
 type Member = { userId: string; displayName: string; avatarHue: number };
 
+const lightOf = (hue: number) => `oklch(0.76 0.15 ${hue})`;
+
 /**
- * The two of you as two avatars: apart while your person is away, sliding together (with a soft glow
- * where they overlap) when they're in the room or the call. The DUO logo, made of you two.
+ * A room's two lights: you and your person as two glowing orbs. Apart (and dimmer) while they're away,
+ * drifting together when they're in the room, merged and pulsing while they're in the call.
  */
-export function TogetherAvatars({ roomId, members, myId }: { roomId: string; members: Member[]; myId: string }) {
+export function RoomLights({
+  roomId,
+  members,
+  myId,
+  size = "lg",
+}: {
+  roomId: string;
+  members: Member[];
+  myId: string;
+  size?: "sm" | "lg";
+}) {
   const p = use(PresenceContext)[roomId] ?? OFFLINE;
-  const together = p.inCall || p.where === "room";
+  const state = p.inCall ? "call" : p.where === "room" ? "room" : "away";
   const me = members.find((m) => m.userId === myId);
   const them = members.find((m) => m.userId !== myId);
+  const lg = size === "lg";
+  const orb = lg ? "size-20" : "size-7";
+  const gap = { away: lg ? "-2.75rem" : "-0.9rem", room: lg ? "-1.25rem" : "-0.35rem", call: "0rem" }[state];
+  const label = them
+    ? state === "call"
+      ? `${them.displayName} is in the call`
+      : state === "room"
+        ? `${them.displayName} is in the room`
+        : `You and ${them.displayName}`
+    : "Waiting for your person";
   return (
     <span
-      className="relative flex items-center"
+      className={cn("relative grid place-items-center", lg ? "h-28 w-full" : "size-10")}
       data-testid="together-avatars"
-      data-together={together ? "" : undefined}
-      aria-label={them ? (together ? `You and ${them.displayName}, together` : `You and ${them.displayName}`) : undefined}
+      data-state={state}
       role="img"
+      aria-label={label}
     >
-      {me && <DuoAvatar name={me.displayName} hue={me.avatarHue} size="sm" />}
-      {them && (
+      {me && (
         <span
-          className={cn("transition-[margin] duration-700 ease-[cubic-bezier(.2,.9,.3,1.2)]", together ? "-ml-3.5" : "ml-1.5")}
-        >
-          <DuoAvatar
-            name={them.displayName}
-            hue={them.avatarHue}
-            size="sm"
-            className={cn("transition-opacity duration-500", !together && "opacity-60")}
-          />
-        </span>
+          className={cn(
+            "absolute rounded-full mix-blend-screen blur-[1px] transition-transform duration-1000 ease-[cubic-bezier(.2,.9,.3,1)]",
+            orb,
+          )}
+          style={{
+            background: lightOf(me.avatarHue),
+            boxShadow: `0 0 ${lg ? 50 : 16}px ${lightOf(me.avatarHue)}`,
+            transform: `translateX(${gap})`,
+          }}
+        />
       )}
-      <span
-        className={cn(
-          "pointer-events-none absolute inset-0 -z-10 rounded-full bg-duo-gradient blur-md transition-opacity duration-700",
-          together ? "opacity-60" : "opacity-0",
-        )}
-        aria-hidden
-      />
+      {them ? (
+        <span
+          className={cn(
+            "absolute rounded-full mix-blend-screen blur-[1px] transition-[transform,opacity] duration-1000 ease-[cubic-bezier(.2,.9,.3,1)]",
+            orb,
+            state === "away" && "opacity-55",
+            state === "call" && "motion-safe:animate-pulse",
+          )}
+          style={{
+            background: lightOf(them.avatarHue),
+            boxShadow: `0 0 ${lg ? 50 : 16}px ${lightOf(them.avatarHue)}`,
+            transform: `translateX(calc(${gap} * -1))`,
+          }}
+        />
+      ) : (
+        <span
+          className={cn("absolute rounded-full border-2 border-dashed border-cream/25", orb)}
+          style={{ transform: `translateX(calc(${gap} * -1))` }}
+        />
+      )}
     </span>
   );
 }

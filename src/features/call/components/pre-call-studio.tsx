@@ -185,7 +185,7 @@ export function PreCallStudio({
             joining={joining}
           />
         )}
-        <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-ink-0 ring-1 ring-white/8 shadow-[var(--duo-shadow-lg)]">
+        <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-ink-0 shadow-[0_40px_100px_-40px_oklch(0.74_0.165_30/45%)] ring-1 ring-white/10">
           {video ? (
             <LocalVideo track={video} />
           ) : (
@@ -235,8 +235,11 @@ export function PreCallStudio({
       <section aria-label="Join" className="flex flex-col gap-5">
         <div className="surface flex flex-col gap-5 rounded-[2rem] p-6">
           <div>
-            <p className="text-sm text-muted-foreground">Ready to join</p>
-            <h1 className="truncate text-3xl font-extrabold" data-testid="room-name">
+            <p className="font-mono text-[11px] tracking-[0.3em] text-cream/55 uppercase">Ready to join</p>
+            <h1
+              className="mt-2 truncate font-display text-[2.6rem] leading-none font-extrabold tracking-[-0.035em]"
+              data-testid="room-name"
+            >
               {roomName}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">

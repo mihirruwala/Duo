@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "@/components/duo/app-header";
+import { Ambient } from "@/components/duo/ambient";
 import { PhoneLargeTitle, PhoneTabBar } from "@/components/duo/phone-tab-bar";
 import { SetupRequired } from "@/components/duo/setup-required";
 import { AccountSection, AlertsSection, ProfileForm } from "@/features/settings/components/settings-forms";
@@ -21,7 +22,8 @@ export default async function SettingsPage() {
   const hue = profile?.avatar_hue ?? 20;
 
   return (
-    <div className="flex min-h-dvh flex-col max-sm:pb-28">
+    <div className="relative isolate flex min-h-dvh flex-col max-sm:pb-28">
+      <Ambient intensity={0.8} />
       <div className="max-sm:hidden">
         <AppHeader name={name} hue={hue} />
       </div>
@@ -33,7 +35,7 @@ export default async function SettingsPage() {
         >
           <ArrowLeft className="size-4" /> All rooms
         </Link>
-        <h1 className="text-4xl font-extrabold max-sm:hidden">Settings</h1>
+        <h1 className="font-display text-5xl font-extrabold tracking-[-0.035em] max-sm:hidden">Settings</h1>
         <ProfileForm userId={user.id} initialName={name} initialHue={hue} />
         <AlertsSection />
         <AccountSection email={user.email ?? ""} />

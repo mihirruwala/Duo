@@ -248,7 +248,7 @@ function CallEnded({ reason, onRejoin }: { reason: LeaveReason; onRejoin: () => 
       <div className="text-5xl" aria-hidden>
         {copy.emoji}
       </div>
-      <h1 className="text-3xl font-bold" role="status">
+      <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em]" role="status">
         {copy.title}
       </h1>
       <p className="text-muted-foreground">{copy.body}</p>

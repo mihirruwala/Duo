@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
 import { AppHeader } from "@/components/duo/app-header";
+import { Ambient } from "@/components/duo/ambient";
 import { PageSlide } from "@/components/duo/page-slide";
 import { DuoAvatar } from "@/components/duo/avatar";
 import { SetupRequired } from "@/components/duo/setup-required";
@@ -31,7 +32,8 @@ export default async function RoomPage({ params }: PageProps<"/r/[slug]">) {
 
   return (
     <PageSlide>
-      <div className="flex min-h-dvh flex-col">
+      <div className="relative isolate flex min-h-dvh flex-col">
+        <Ambient />
         {/* Phones get the room's own top bar instead (in the chat screen). */}
         <div className="max-sm:hidden">
           <AppHeader name={profile?.display_name ?? "You"} hue={profile?.avatar_hue ?? 20} />
@@ -40,9 +42,9 @@ export default async function RoomPage({ params }: PageProps<"/r/[slug]">) {
           <Link
             href="/home"
             transitionTypes={["nav-back"]}
-            className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="inline-flex w-fit items-center gap-1.5 font-mono text-[11px] tracking-[0.3em] text-cream/55 uppercase hover:text-cream"
           >
-            <ArrowLeft className="size-4" /> All rooms
+            <ArrowLeft className="size-3.5" /> All rooms
           </Link>
         </div>
         <RoomExperience

@@ -65,7 +65,7 @@ export function ParticipantTile({
       data-has-video={hasVideo ? "" : undefined}
       data-audio-subscribed={!isLocal && micPub?.isSubscribed ? "" : undefined}
       className={cn(
-        "group/tile relative isolate overflow-hidden bg-ink-0 ring-1 ring-white/8 transition-shadow duration-200",
+        "group/tile relative isolate overflow-hidden bg-ink-0 shadow-[0_30px_80px_-30px_oklch(0_0_0/80%)] ring-1 ring-white/10 transition-shadow duration-200",
         variant === "stage" ? "rounded-[1.75rem]" : "rounded-2xl",
         speaking && "ring-3 ring-mint/80",
         className,
@@ -74,7 +74,13 @@ export function ParticipantTile({
       {hasVideo ? (
         <VideoTrack trackRef={trackRef} className={cn("h-full w-full object-cover", isLocal && "-scale-x-100")} />
       ) : (
-        <div className="grid h-full w-full place-items-center bg-[radial-gradient(circle_at_50%_40%,var(--duo-ink-3),var(--duo-ink-0))]">
+        <div
+          className="grid h-full w-full place-items-center"
+          style={{
+            // Camera off: their light, glowing softly behind the initial.
+            background: `radial-gradient(55% 60% at 50% 42%, oklch(0.55 0.13 ${parseParticipantHue(participant.metadata)} / 55%), transparent 70%), radial-gradient(circle at 50% 40%, var(--duo-ink-2), var(--duo-ink-0))`,
+          }}
+        >
           <DuoAvatar
             name={name}
             hue={parseParticipantHue(participant.metadata)}

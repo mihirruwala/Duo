@@ -51,9 +51,9 @@ function Control({ label, shortcut, tone, pressed, disabled, onClick, children }
           disabled={disabled}
           onClick={onClick}
           className={cn(
-            "grid size-11 place-items-center rounded-2xl transition-[background-color,transform] active:scale-95 sm:size-12 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5",
+            "grid size-11 place-items-center rounded-full transition-[background-color,transform] active:scale-95 sm:size-12 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5",
             {
-              neutral: "bg-ink-3 text-foreground hover:bg-ink-4",
+              neutral: "bg-white/8 text-foreground hover:bg-white/15",
               off: "bg-danger/90 text-ink-0 hover:bg-danger",
               accent: "bg-coral text-ink-0 hover:bg-coral-strong",
               leave: "w-14 bg-danger sm:w-16 text-ink-0 hover:brightness-110",
@@ -142,7 +142,7 @@ export function CallControls({
   return (
     <nav
       aria-label="Call controls"
-      className="glass flex max-w-full items-center gap-1.5 rounded-3xl p-1.5 shadow-2xl sm:gap-2 sm:p-2"
+      className="flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-black/40 p-1.5 shadow-[0_20px_60px_-20px_oklch(0_0_0/80%)] backdrop-blur-2xl sm:gap-2 sm:p-2"
     >
       <span className="flex items-center">
         <Control
@@ -185,7 +185,7 @@ export function CallControls({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="Share screen"
-              className="grid size-11 place-items-center rounded-2xl bg-ink-3 text-foreground transition-colors hover:bg-ink-4 sm:size-12 [&_svg]:size-5"
+              className="grid size-11 place-items-center rounded-full bg-white/8 text-foreground transition-colors hover:bg-white/15 sm:size-12 [&_svg]:size-5"
             >
               <MonitorUp />
             </DropdownMenuTrigger>
@@ -259,7 +259,7 @@ export function CallControls({
           <Popover>
             <PopoverTrigger
               aria-label="Send a reaction"
-              className="grid size-11 place-items-center rounded-2xl bg-ink-3 text-foreground transition-colors hover:bg-ink-4 sm:size-12 [&_svg]:size-5"
+              className="grid size-11 place-items-center rounded-full bg-white/8 text-foreground transition-colors hover:bg-white/15 sm:size-12 [&_svg]:size-5"
             >
               <SmilePlus />
             </PopoverTrigger>
@@ -299,7 +299,7 @@ export function CallControls({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="More"
-              className="grid size-11 place-items-center rounded-2xl bg-ink-3 text-foreground transition-colors hover:bg-ink-4 [&_svg]:size-5"
+              className="grid size-11 place-items-center rounded-full bg-white/8 text-foreground transition-colors hover:bg-white/15 [&_svg]:size-5"
             >
               <Ellipsis />
             </DropdownMenuTrigger>
@@ -362,8 +362,8 @@ export function CallControls({
               aria-label={chat.unread && !chat.open ? `Chat, ${chat.unread} unread` : chat.open ? "Close chat" : "Chat"}
               data-testid="chat-launcher"
               className={cn(
-                "relative grid size-11 place-items-center rounded-2xl transition-[background-color,transform] active:scale-95 sm:size-12 [&_svg]:size-5",
-                chat.open ? "bg-cream text-ink-0" : "bg-ink-3 text-foreground hover:bg-ink-4",
+                "relative grid size-11 place-items-center rounded-full transition-[background-color,transform] active:scale-95 sm:size-12 [&_svg]:size-5",
+                chat.open ? "bg-cream text-ink-0" : "bg-white/8 text-foreground hover:bg-white/15",
               )}
             >
               <MessageCircle />
