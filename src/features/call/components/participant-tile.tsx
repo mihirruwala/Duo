@@ -121,7 +121,8 @@ export function ParticipantTile({
       <div
         className={cn(
           "pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex items-center gap-2 bg-gradient-to-t from-black/60 to-transparent",
-          variant === "stage" ? "p-4" : "p-2",
+          // Phones: the controls float over the bottom of a full-screen stage; keep the name above them.
+          variant === "stage" ? "p-4 max-sm:pb-[calc(env(safe-area-inset-bottom)+6.25rem)]" : "p-2",
         )}
       >
         <span

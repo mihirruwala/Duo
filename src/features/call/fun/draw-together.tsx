@@ -6,6 +6,7 @@ import { RoomEvent, type RemoteParticipant } from "livekit-client";
 import { Check, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { haptic } from "@/lib/haptics";
+import { countInCall } from "../call-summary";
 import { cn } from "@/lib/utils";
 import {
   applyDraw,
@@ -39,6 +40,7 @@ export function useDrawTogether() {
 
   const start = useCallback(() => {
     setOpen(true);
+    countInCall("drawings");
     void publish({ v: 1, t: "open" });
   }, [publish]);
   const close = useCallback(() => {

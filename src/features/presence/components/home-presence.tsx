@@ -6,7 +6,9 @@ import { createContext, use, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Bell, BellOff, PhoneCall } from "lucide-react";
 import { toast } from "sonner";
+import { DuoAvatar } from "@/components/duo/avatar";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { KNOCK_EVENT, OFFLINE, partnerPresenceFrom, type PartnerPresence } from "@/shared/presence";
 import { alertPerson, getAlertPrefs, notificationPermission, requestNotificationPermission, setAlertPrefs } from "../alerts";
@@ -156,5 +158,48 @@ export function AlertsControl() {
         {sound ? <Bell /> : <BellOff />} {sound ? "Chime on" : "Chime off"}
       </Button>
     </div>
+  );
+}
+
+type Member = { userId: string; displayName: string; avatarHue: number };
+
+/**
+ * The two of you as two avatars: apart while your person is away, sliding together (with a soft glow
+ * where they overlap) when they're in the room or the call. The DUO logo, made of you two.
+ */
+export function TogetherAvatars({ roomId, members, myId }: { roomId: string; members: Member[]; myId: string }) {
+  const p = use(PresenceContext)[roomId] ?? OFFLINE;
+  const together = p.inCall || p.where === "room";
+  const me = members.find((m) => m.userId === myId);
+  const them = members.find((m) => m.userId !== myId);
+  return (
+    <span
+      className="relative flex items-center"
+      data-testid="together-avatars"
+      data-together={together ? "" : undefined}
+      aria-label={them ? (together ? `You and ${them.displayName}, together` : `You and ${them.displayName}`) : undefined}
+      role="img"
+    >
+      {me && <DuoAvatar name={me.displayName} hue={me.avatarHue} size="sm" />}
+      {them && (
+        <span
+          className={cn("transition-[margin] duration-700 ease-[cubic-bezier(.2,.9,.3,1.2)]", together ? "-ml-3.5" : "ml-1.5")}
+        >
+          <DuoAvatar
+            name={them.displayName}
+            hue={them.avatarHue}
+            size="sm"
+            className={cn("transition-opacity duration-500", !together && "opacity-60")}
+          />
+        </span>
+      )}
+      <span
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-10 rounded-full bg-duo-gradient blur-md transition-opacity duration-700",
+          together ? "opacity-60" : "opacity-0",
+        )}
+        aria-hidden
+      />
+    </span>
   );
 }

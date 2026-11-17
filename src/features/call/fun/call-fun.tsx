@@ -7,6 +7,7 @@ import { RoomEvent, type RemoteParticipant } from "livekit-client";
 import { toast } from "sonner";
 import { useMaybeChat } from "@/features/chat/chat-provider";
 import { alertPerson } from "@/features/presence/alerts";
+import { countInCall } from "../call-summary";
 import { CALL_REACTIONS, encodeFun, FUN_TOPIC, parseFun, type FunMessage } from "@/shared/fun";
 
 type Floating = { id: number; emoji: string; x: number; name: string };
@@ -48,6 +49,7 @@ export function useCallFun() {
       if (now - lastSent.current < 250) return; // a little throttle
       lastSent.current = now;
       show(emoji, "You");
+      countInCall("reactions");
       haptic("light");
       void publish({ v: 1, t: "react", emoji });
     },
@@ -113,6 +115,7 @@ export function useCallFun() {
     if (!file) return void toast.error("Couldn't take the photo.");
     if (!chat) return;
     const id = await chat.sendPhoto(file, { saveToMoments: true });
+    if (id) countInCall("photos");
     if (id) toast.success("Saved to Moments ✨");
     else toast.error("The photo couldn't be sent.");
   });
