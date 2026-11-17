@@ -27,10 +27,20 @@ const AUTH_MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: "Too many emails sent. Wait a bit and try again.",
 };
 
-export type ErrorLike = { message?: string; code?: string } | null | undefined;
+export type ErrorLike = { message?: string; code?: string; name?: string; status?: number } | null | undefined;
+
+const OFFLINE_MESSAGE = "Can't reach DUO right now. Check your internet connection and try again.";
+
+/** The request never got an answer (offline, DNS, server unreachable), as opposed to a real "no". */
+export function isNetworkError(error: ErrorLike): boolean {
+  if (!error) return false;
+  if (error.name === "AuthRetryableFetchError") return true;
+  return /failed to fetch|fetch failed|networkerror|load failed|network request failed/i.test(error.message ?? "");
+}
 
 export function friendlyError(error: ErrorLike, fallback = "Something went wrong. Please try again."): string {
   if (!error) return fallback;
+  if (isNetworkError(error)) return OFFLINE_MESSAGE;
   if (error.code && AUTH_MESSAGES[error.code]) return AUTH_MESSAGES[error.code]!;
   const key = (error.message ?? "").trim();
   return MESSAGES[key] ?? fallback;
