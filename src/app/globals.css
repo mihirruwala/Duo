@@ -385,3 +385,101 @@ html {
     animation: none !important;
   }
 }
+
+/* ── Two lights (landing + app moments) ─────────────────────────────────── */
+@keyframes duo-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes duo-heart {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(12deg);
+    opacity: 0;
+  }
+}
+/* Preloader: two dots orbit, meet in the middle, and the page fades in. Pure CSS; gone in about a second. */
+@keyframes duo-pre-you {
+  0% {
+    transform: translateX(-28px);
+  }
+  70%,
+  100% {
+    transform: translateX(-6px);
+  }
+}
+@keyframes duo-pre-them {
+  0% {
+    transform: translateX(28px);
+  }
+  70%,
+  100% {
+    transform: translateX(6px);
+  }
+}
+@keyframes duo-pre-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* A message you just sent rises from the composer; a new reaction pops. */
+@keyframes duo-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes duo-chip-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  55% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes duo-merge-left {
+  from {
+    transform: translateX(-38vw) scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-2.25rem) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes duo-merge-right {
+  from {
+    transform: translateX(38vw) scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(2.25rem) scale(1);
+    opacity: 1;
+  }
+}
