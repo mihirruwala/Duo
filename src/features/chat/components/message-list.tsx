@@ -117,8 +117,11 @@ export function MessageList({
 
   const jump = useCallback(
     async (id: string) => {
+      // Stop following the newest message, or the auto-scroll would pull us straight back down.
+      pinned.current = false;
       const ok = await chat.ensureLoaded(id);
       if (!ok) return toast.error("That message is no longer available.");
+      pinned.current = false;
       requestAnimationFrame(() => {
         document.getElementById(`msg-${id}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
         setHighlight(id);
