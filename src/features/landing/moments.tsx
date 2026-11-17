@@ -47,7 +47,7 @@ function Card({ n, title, body, children }: { n: string; title: string; body: st
         {children}
       </div>
       <div className="flex gap-4 p-6 sm:p-7">
-        <span className="font-mono text-xs text-cream/40">{n}</span>
+        <span className="font-mono text-xs text-cream/65">{n}</span>
         <div>
           <h3 className="font-display text-2xl font-bold">{title}</h3>
           <p className="mt-1 text-cream/65">{body}</p>
@@ -72,7 +72,7 @@ function HeartDemo() {
     <div className="absolute inset-0 grid grid-cols-2 gap-4 p-6">
       {(["you", "them"] as const).map((side) => (
         <div key={side} className="relative flex flex-col justify-end gap-2 rounded-3xl border border-white/10 bg-ink-0/60 p-4">
-          <p className="absolute top-3 left-4 font-mono text-[10px] tracking-widest text-cream/40 uppercase">
+          <p className="absolute top-3 left-4 font-mono text-[10px] tracking-widest text-cream/65 uppercase">
             {side === "you" ? "Your phone" : "Their phone"}
           </p>
           <div className={cn("relative w-fit max-w-[90%]", side === "them" && "self-end")}>
@@ -80,7 +80,6 @@ function HeartDemo() {
               type="button"
               onClick={side === "you" ? burst : undefined}
               disabled={side === "them"}
-              aria-label={side === "you" ? "React with a heart" : undefined}
               className={cn(
                 "rounded-2xl px-3.5 py-2 text-left text-sm select-none",
                 side === "you" ? "cursor-pointer rounded-bl-md bg-ink-3 hover:bg-ink-4" : "rounded-br-md bg-coral/20 text-cream",
@@ -118,7 +117,7 @@ function HeartDemo() {
               </span>
             ))}
           </div>
-          {side === "you" && <p className="text-[11px] text-cream/40">{reacted ? "Again!" : "Tap the message"}</p>}
+          {side === "you" && <p className="text-[11px] text-cream/65">{reacted ? "Again!" : "Tap the message"}</p>}
         </div>
       ))}
     </div>

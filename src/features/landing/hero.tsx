@@ -50,6 +50,11 @@ export function Hero({ startHref }: { startHref: string }) {
       fade(stage1.current, -1, 0, 0.18, 0.3);
       fade(stage2.current, 0.28, 0.4, 0.55, 0.66);
       fade(stage3.current, 0.66, 0.85, 2, 3);
+      // The headline and buttons stay in the page for screen readers and search engines; they just fade.
+      if (stage3.current) {
+        stage3.current.style.visibility = "visible";
+        stage3.current.style.pointerEvents = p > 0.75 ? "auto" : "none";
+      }
       if (hint.current) hint.current.style.opacity = String(1 - span(p, 0, 0.08));
       const { you: yx, them: tx } = lightX(p, window.innerWidth, window.innerHeight);
       const labels = 1 - span(p, 0.45, 0.6);
@@ -130,7 +135,13 @@ export function Hero({ startHref }: { startHref: string }) {
           </div>
           <div
             ref={stage3}
-            className="invisible flex max-w-4xl flex-col items-center gap-7 text-center opacity-0 group-data-[still]:visible group-data-[still]:opacity-100"
+            className="flex max-w-4xl flex-col items-center gap-7 text-center opacity-0 group-data-[still]:opacity-100"
+            onFocusCapture={() => {
+              // Tabbing into the buttons before scrolling: jump to where they're revealed.
+              const el = section.current;
+              if (el && progress.current < 0.85)
+                window.scrollTo({ top: el.offsetTop + el.offsetHeight - window.innerHeight, behavior: "instant" });
+            }}
           >
             <h1
               id="hero-title"

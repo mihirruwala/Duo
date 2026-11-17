@@ -81,7 +81,7 @@ test("the privacy policy is public (the Chrome Web Store links to it)", async ({
     /^mailto:ruwalamihir@gmail\.com\?subject=/,
   );
   await page.goto("/");
-  await page.getByRole("link", { name: "Privacy" }).click();
+  await page.getByRole("link", { name: "Privacy", exact: true }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   expect(errors).toEqual([]);
 });

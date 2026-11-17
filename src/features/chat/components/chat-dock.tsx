@@ -269,41 +269,42 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
         )}
 
         <div
-          role="tablist"
-          aria-label="Chat sections"
           className={cn(
             "flex gap-0.5 overflow-x-auto border-b border-border px-2 py-1.5",
             // Phones: an iOS-style segmented control.
             "max-sm:mx-3 max-sm:my-2 max-sm:grid max-sm:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] max-sm:rounded-xl max-sm:border-0 max-sm:bg-ink-1 max-sm:p-0.5",
           )}
         >
-          {(
-            [
-              ["chat", "Chat", MessageCircle],
-              ["media", "Media", Images],
-              ["moments", "Moments", Bookmark],
-              ["lists", "Lists", ListChecks],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              role="tab"
-              type="button"
-              aria-selected={tab === id}
-              onClick={() => {
-                setTab(id);
-                setSearching(false);
-                setJumpTo(null);
-              }}
-              className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors",
-                "max-sm:justify-center max-sm:rounded-[0.6rem] max-sm:px-1 max-sm:text-[13px]",
-                tab === id ? "bg-ink-3 text-foreground max-sm:shadow-sm" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Icon className="size-4 max-sm:hidden" /> {label}
-            </button>
-          ))}
+          {/* Only the tabs are the tab list; search and the room look sit beside it (display: contents keeps the layout). */}
+          <div role="tablist" aria-label="Chat sections" className="contents">
+            {(
+              [
+                ["chat", "Chat", MessageCircle],
+                ["media", "Media", Images],
+                ["moments", "Moments", Bookmark],
+                ["lists", "Lists", ListChecks],
+              ] as const
+            ).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                role="tab"
+                type="button"
+                aria-selected={tab === id}
+                onClick={() => {
+                  setTab(id);
+                  setSearching(false);
+                  setJumpTo(null);
+                }}
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors",
+                  "max-sm:justify-center max-sm:rounded-[0.6rem] max-sm:px-1 max-sm:text-[13px]",
+                  tab === id ? "bg-ink-3 text-foreground max-sm:shadow-sm" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="size-4 max-sm:hidden" /> {label}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => {
