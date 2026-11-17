@@ -1,6 +1,7 @@
 "use client";
 
 import { Toaster } from "@/components/ui/sonner";
+import { usePathname } from "next/navigation";
 import { useDock } from "@/features/chat/dock-store";
 
 /**
@@ -9,5 +10,7 @@ import { useDock } from "@/features/chat/dock-store";
  */
 export function AppToaster() {
   const { open } = useDock();
-  return <Toaster position="top-center" offset={{ top: 64 }} mobileOffset={{ top: open ? 116 : 16 }} />;
+  // On phones a room page *is* its chat, with a top bar and tabs, whether or not the dock is "open".
+  const inRoom = usePathname()?.startsWith("/r/") ?? false;
+  return <Toaster position="top-center" offset={{ top: 64 }} mobileOffset={{ top: open || inRoom ? 116 : 16 }} />;
 }

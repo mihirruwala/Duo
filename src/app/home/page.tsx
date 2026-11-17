@@ -11,7 +11,7 @@ import { SetupRequired } from "@/components/duo/setup-required";
 import { Button } from "@/components/ui/button";
 import { CreateRoomDialog } from "@/features/rooms/components/create-room-dialog";
 import { JoinCodeForm } from "@/features/rooms/components/join-code-form";
-import { AlertsControl, HomePresence, RoomPresenceStatus } from "@/features/presence/components/home-presence";
+import { AlertsControl, HomePresence, RoomPresenceStatus, TogetherAvatars } from "@/features/presence/components/home-presence";
 import { NewInviteButton } from "@/features/rooms/components/new-invite-button";
 import { getMyProfile, listMyRooms, type RoomWithMembers } from "@/features/rooms/server/queries";
 import { isConfigured } from "@/lib/env";
@@ -122,10 +122,8 @@ function RoomCard({ room, myId }: { room: RoomWithMembers; myId: string }) {
       <div className="flex min-w-0 flex-col gap-5 max-sm:flex-1 max-sm:gap-0.5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="truncate text-xl font-bold max-sm:text-[17px]">{room.name}</h2>
-          <div className="flex -space-x-3 max-sm:hidden">
-            {room.members.map((m) => (
-              <DuoAvatar key={m.userId} name={m.displayName} hue={m.avatarHue} size="sm" />
-            ))}
+          <div className="max-sm:hidden">
+            <TogetherAvatars roomId={room.id} members={room.members} myId={myId} />
           </div>
         </div>
         {partner ? (

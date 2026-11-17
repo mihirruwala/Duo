@@ -39,9 +39,8 @@ export function usePresenceAlerts({
         toast(`${name} joined the call`, { description: "They're waiting for you." });
       }
     } else if (presence.where === "room" && before.where !== "room") {
-      if (alertPerson(`here:${url}`, { title: `${name} is in the room`, body: `“${roomName}”`, url })) {
-        toast(`${name} is here`, { description: "Join the call to say hi." });
-      }
+      // Chime / system notification only: on this page the banner and the top bar already say they're here.
+      alertPerson(`here:${url}`, { title: `${name} is in the room`, body: `“${roomName}”`, url });
     }
   }, [presence, inCall, name, roomName, url]);
 

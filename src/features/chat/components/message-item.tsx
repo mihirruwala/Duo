@@ -71,10 +71,23 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
   const [draft, setDraft] = useState(m.body ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // A message I just sent (still sending) rises in from the composer; history doesn't animate.
+  const [fresh] = useState(() => m.sender_id === myId && m.status !== "sent");
+  const [bursts, setBursts] = useState<number[]>([]);
+  const burstId = useRef(0);
   const deleted = !!m.deleted_at;
   const media = m.kind === "gif" || m.kind === "sticker" || m.kind === "image";
   const bare = m.kind === "sticker" || m.kind === "video" || ((m.kind === "gif" || m.kind === "image") && !m.body);
   const reactions = summarizeReactions(props.reactions, myId);
+  /** Adding a 💗 (not removing one) sends a little burst of hearts up from the message. */
+  const react = (emoji: string) => {
+    if (emoji === "💗" && !reactions.some((r) => r.emoji === "💗" && r.mine)) {
+      const n = ++burstId.current;
+      setBursts((b) => [...b.slice(-2), n]);
+      setTimeout(() => setBursts((b) => b.filter((x) => x !== n)), 1300);
+    }
+    props.onReact(m.id, emoji);
+  };
   const confirmed = m.status === "sent";
   // Touch screens: actions come up on a long-press (like Messages), not on a tap.
   const [held, setHeld] = useState(false);
@@ -152,8 +165,33 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
         mine ? "items-end" : "items-start",
         startsGroup ? "mt-3" : "mt-0.5",
         props.highlighted && "bg-coral/10",
+        fresh && "motion-safe:animate-[duo-bubble-in_.42s_cubic-bezier(.2,.9,.3,1.2)_both]",
       )}
     >
+      {bursts.map((b) => (
+        <span
+          key={b}
+          className="pointer-events-none absolute bottom-2 z-20 motion-reduce:hidden"
+          style={{ [mine ? "right" : "left"]: "2.5rem" }}
+          aria-hidden
+        >
+          {Array.from({ length: 8 }, (_, i) => (
+            <span
+              key={i}
+              className="absolute animate-[duo-heart_1.2s_ease-out_forwards] text-lg"
+              style={
+                {
+                  "--dx": `${Math.cos((i / 8) * Math.PI * 2) * 46}px`,
+                  "--dy": `${Math.sin((i / 8) * Math.PI * 2) * 34 - 30}px`,
+                  animationDelay: `${i * 25}ms`,
+                } as React.CSSProperties
+              }
+            >
+              💗
+            </span>
+          ))}
+        </span>
+      ))}
       {startsGroup && !mine && (
         <span className="mb-1 ml-1 text-xs font-semibold text-muted-foreground">{sender?.name ?? "Someone"}</span>
       )}
@@ -299,10 +337,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
                 <TooltipContent>React</TooltipContent>
               </Tooltip>
               <PopoverContent className="w-auto rounded-2xl p-2" side="top">
-                <ReactionPicker
-                  selected={reactions.filter((r) => r.mine).map((r) => r.emoji)}
-                  onPick={(e) => props.onReact(m.id, e)}
-                />
+                <ReactionPicker selected={reactions.filter((r) => r.mine).map((r) => r.emoji)} onPick={react} />
               </PopoverContent>
             </Popover>
             {m.kind === "text" && (
@@ -366,7 +401,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={() => props.onReact(m.id, r.emoji)}
+                    onClick={() => react(r.emoji)}
                     aria-pressed={r.mine}
                     aria-label={`${r.emoji} ${r.count}, ${r.mine ? "remove your reaction" : "add yours"}`}
                     data-testid="reaction-chip"
@@ -375,7 +410,9 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
                       r.mine ? "border-coral/60 bg-coral/15" : "border-border bg-ink-2 hover:bg-ink-3",
                     )}
                   >
-                    <span>{r.emoji}</span>
+                    <span key={r.count} className="motion-safe:animate-[duo-chip-pop_.35s_ease-out]">
+                      {r.emoji}
+                    </span>
                     <span className="text-xs font-semibold tabular-nums">{r.count}</span>
                   </button>
                 </TooltipTrigger>

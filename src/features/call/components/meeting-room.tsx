@@ -46,6 +46,8 @@ import { useStudioTrack } from "@/features/studio/use-studio-track";
 import { isStudioActive } from "@/shared/studio";
 import { CallFunOverlay, useCallFun } from "../fun/call-fun";
 import { DrawTogetherOverlay, useDrawTogether } from "../fun/draw-together";
+import { beginCallSummary } from "../call-summary";
+import { JoinMoment } from "./join-moment";
 import { CallPip, pipSupported, useCallPip } from "../pip/call-pip";
 import { CallControls } from "./call-controls";
 import { CallStage, useCallPin, type StageContent } from "./call-stage";
@@ -275,6 +277,10 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
   const pip = useCallPip();
   const fun = useCallFun();
   const draw = useDrawTogether();
+  // Start the "how long were we together" clock for the after-call card.
+  useEffect(() => {
+    beginCallSummary();
+  }, []);
   const [pin, setPin] = useCallPin();
   // Phones (Android Chrome, iOS Safari) can't share a screen from a web page: hide it there.
   const [canShare] = useState(() => FEATURES.screenShare && typeof navigator.mediaDevices?.getDisplayMedia === "function");
@@ -662,6 +668,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
         pipWindow={pip.pipWindow}
         notice={fun.pauseAsk ? { text: `${fun.pauseAsk.name} asked you to pause`, onDismiss: fun.dismissPauseAsk } : null}
       />
+      <JoinMoment />
       <DrawTogetherOverlay draw={draw} />
       <CallFunOverlay fun={fun} />
       {hangout.mode === "sleep" && (

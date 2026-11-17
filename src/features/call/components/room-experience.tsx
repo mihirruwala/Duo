@@ -7,6 +7,7 @@ import { DoorOpen, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatProvider, useMaybeChat, type Person } from "@/features/chat/chat-provider";
 import { usePresenceAlerts } from "@/features/presence/use-presence-alerts";
+import { callSummaryLine } from "../call-summary";
 import { ChatDock } from "@/features/chat/components/chat-dock";
 import { ListsProvider } from "@/features/lists/lists-provider";
 import { FEATURES } from "@/shared/features";
@@ -226,6 +227,8 @@ function RoomPhases({
 }
 
 function CallEnded({ reason, onRejoin }: { reason: LeaveReason; onRejoin: () => void }) {
+  // Read once when the screen appears: the call is over, so the numbers don't change.
+  const [summary] = useState(() => (reason.kind === "left" ? callSummaryLine() : null));
   const copy = {
     left: { emoji: "👋", title: "You left the call", body: "Your camera and microphone are off." },
     duplicate: {
@@ -249,6 +252,14 @@ function CallEnded({ reason, onRejoin }: { reason: LeaveReason; onRejoin: () => 
         {copy.title}
       </h1>
       <p className="text-muted-foreground">{copy.body}</p>
+      {summary && (
+        <p
+          className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 font-mono text-xs tracking-wide text-cream/85 motion-safe:animate-[duo-fade-up_.5s_.15s_ease-out_both]"
+          data-testid="call-summary"
+        >
+          {summary}
+        </p>
+      )}
       <div className="flex flex-wrap justify-center gap-2">
         {reason.kind !== "removed" && (
           <Button size="lg" variant="brand" onClick={onRejoin}>
