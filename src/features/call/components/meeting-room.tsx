@@ -45,6 +45,7 @@ import { PerfBadge, StudioPanel } from "@/features/studio/components/studio-pane
 import { useStudioTrack } from "@/features/studio/use-studio-track";
 import { isStudioActive } from "@/shared/studio";
 import { CallFunOverlay, useCallFun } from "../fun/call-fun";
+import { DrawTogetherOverlay, useDrawTogether } from "../fun/draw-together";
 import { CallPip, pipSupported, useCallPip } from "../pip/call-pip";
 import { CallControls } from "./call-controls";
 import { CallStage, useCallPin, type StageContent } from "./call-stage";
@@ -273,6 +274,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
   const control = useControl();
   const pip = useCallPip();
   const fun = useCallFun();
+  const draw = useDrawTogether();
   const [pin, setPin] = useCallPin();
   // Phones (Android Chrome, iOS Safari) can't share a screen from a web page: hide it there.
   const [canShare] = useState(() => FEATURES.screenShare && typeof navigator.mediaDevices?.getDisplayMedia === "function");
@@ -637,6 +639,8 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
           onFlipCamera={isCameraEnabled ? () => void flipCamera() : undefined}
           onReact={fun.react}
           onPhotoBooth={fun.canBooth ? fun.startBooth : undefined}
+          onDraw={draw.open ? draw.close : draw.start}
+          drawing={draw.open}
           chat={chat ? { open: dock.open, unread: chat.unread, onToggle: () => setDockOpen(!dock.open) } : undefined}
           onWatch={() => setWatchDialog(true)}
           watching={!!watch.session}
@@ -658,6 +662,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
         pipWindow={pip.pipWindow}
         notice={fun.pauseAsk ? { text: `${fun.pauseAsk.name} asked you to pause`, onDismiss: fun.dismissPauseAsk } : null}
       />
+      <DrawTogetherOverlay draw={draw} />
       <CallFunOverlay fun={fun} />
       {hangout.mode === "sleep" && (
         <SleepScreen

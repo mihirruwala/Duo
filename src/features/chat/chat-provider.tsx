@@ -58,9 +58,18 @@ type ChatApi = {
   toggleMoment: (id: string) => Promise<string | null>;
   loadOlder: () => Promise<void>;
   ensureLoaded: (id: string) => Promise<boolean>;
+  /** Search this room's messages (text and captions), newest first. */
+  searchMessages: (query: string) => Promise<{ results: MessageSearchHit[] } | { error: string }>;
   notifyTyping: () => void;
   setViewing: (viewing: boolean) => void;
 };
+
+export type MessageSearchHit = Pick<MessageRow, "id" | "sender_id" | "kind" | "body" | "created_at">;
+
+/** Escapes LIKE wildcards so a search for "100%" means the text "100%". */
+export function likePattern(q: string): string {
+  return `%${q.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+}
 
 const ChatContext = createContext<ChatApi | null>(null);
 
@@ -657,6 +666,24 @@ export function ChatProvider({
     };
   }, []);
 
+  const searchMessages = useCallback(
+    async (query: string) => {
+      const q = query.trim().slice(0, 100);
+      if (q.length < 2) return { results: [] };
+      const { data, error } = await supabase()
+        .from("messages")
+        .select("id, sender_id, kind, body, created_at")
+        .eq("room_id", roomId)
+        .is("deleted_at", null)
+        .ilike("body", likePattern(q))
+        .order("seq", { ascending: false })
+        .limit(50);
+      if (error) return { error: friendlyError(error) };
+      return { results: (data ?? []) as MessageSearchHit[] };
+    },
+    [roomId],
+  );
+
   const onRoomChange = useCallback((listener: RoomChangeListener) => {
     roomChangeListeners.current.add(listener);
     return () => {
@@ -693,6 +720,7 @@ export function ChatProvider({
     toggleMoment,
     loadOlder,
     ensureLoaded,
+    searchMessages,
     notifyTyping,
     setViewing,
   };

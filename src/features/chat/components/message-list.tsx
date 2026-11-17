@@ -23,11 +23,14 @@ export function MessageList({
   active,
   onReply,
   onOpenImage,
+  jumpTo,
 }: {
   /** Panel is open and this tab is showing: counts as "reading". */
   active: boolean;
   onReply: (id: string) => void;
   onOpenImage: (id: string) => void;
+  /** Scroll to and flash this message (e.g. a search result). `n` makes repeat jumps to the same message work. */
+  jumpTo?: { id: string; n: number } | null;
 }) {
   const chat = useChat();
   const { messages, state, me, people } = chat;
@@ -125,6 +128,10 @@ export function MessageList({
     [chat.ensureLoaded], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
+  useEffect(() => {
+    if (jumpTo && state.loaded) void jump(jumpTo.id);
+  }, [jumpTo, state.loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // "Sent / Delivered / Read" under my latest confirmed message.
   const lastMine = [...messages].reverse().find((m) => m.sender_id === me.id && m.status === "sent" && !m.deleted_at);
   const receiptFor = (m: ChatMessage) => {
@@ -144,7 +151,10 @@ export function MessageList({
   }
 
   return (
-    <div className="relative min-h-0 flex-1">
+    <div
+      className="relative min-h-0 flex-1 [background-image:var(--room-wallpaper,none)] [background-size:var(--room-wallpaper-size,cover)]"
+      data-testid="chat-wallpaper"
+    >
       <div
         ref={scrollRef}
         onScroll={onScroll}

@@ -10,6 +10,7 @@ import {
   Mic,
   MicOff,
   MousePointerClick,
+  PenLine,
   PhoneOff,
   Popcorn,
   SmilePlus,
@@ -92,6 +93,8 @@ export function CallControls({
   onFlipCamera,
   onReact,
   onPhotoBooth,
+  onDraw,
+  drawing,
   onWatch,
   watching,
   watchBlockedBy,
@@ -123,6 +126,9 @@ export function CallControls({
   onFlipCamera?: () => void;
   onReact?: (emoji: (typeof CALL_REACTIONS)[number]) => void;
   onPhotoBooth?: () => void;
+  /** Open or close the shared drawing over the call. */
+  onDraw?: () => void;
+  drawing?: boolean;
   /** Start (or, while watching, change) Watch Together. */
   onWatch?: () => void;
   watching?: boolean;
@@ -277,8 +283,18 @@ export function CallControls({
             <Camera />
           </Control>
         )}
+        {onDraw && (
+          <Control
+            label={drawing ? "Stop drawing" : "Draw together"}
+            tone={drawing ? "accent" : "neutral"}
+            pressed={!!drawing}
+            onClick={onDraw}
+          >
+            <PenLine />
+          </Control>
+        )}
       </span>
-      {(onOpenStudio || onReact || onPhotoBooth || onWatch || onToggleHangout) && (
+      {(onOpenStudio || onReact || onPhotoBooth || onDraw || onWatch || onToggleHangout) && (
         <span className="sm:hidden">
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -325,6 +341,11 @@ export function CallControls({
               {onPhotoBooth && (
                 <DropdownMenuItem onSelect={onPhotoBooth}>
                   <Camera /> Photo booth
+                </DropdownMenuItem>
+              )}
+              {onDraw && (
+                <DropdownMenuItem onSelect={onDraw}>
+                  <PenLine /> {drawing ? "Stop drawing" : "Draw together"}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>

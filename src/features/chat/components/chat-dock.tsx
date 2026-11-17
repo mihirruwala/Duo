@@ -10,7 +10,9 @@ import {
   MessageCircle,
   Minus,
   MoveDiagonal2,
+  Palette,
   PhoneCall,
+  Search,
   Upload,
   Video,
   X,
@@ -28,6 +30,10 @@ import { Composer } from "./composer";
 import { ImageViewer, type ViewerItem } from "./image-viewer";
 import { MediaGallery, MomentsGrid } from "./media-gallery";
 import { MessageList } from "./message-list";
+import { ChatSearch } from "./chat-search";
+import { RoomLookPicker, useRoomLook } from "../room-look";
+import { lookStyle } from "@/shared/room-look";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type Tab = "chat" | "media" | "moments" | "lists";
 type Size = { width: number; height: number };
@@ -67,6 +73,9 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
   const [size, setSize] = useState<Size>(DEFAULT);
   const [tab, setTab] = useState<Tab>("chat");
   const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+  const roomLook = useRoomLook(roomId);
+  const [jumpTo, setJumpTo] = useState<{ id: string; n: number } | null>(null);
   const [viewer, setViewer] = useState<{ items: ViewerItem[]; id: string } | null>(null);
   const [dragging, setDragging] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -200,6 +209,7 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
             "--dock-w": `${size.width}px`,
             "--dock-h": `${size.height}px`,
             "--dock-docked": `${DOCKED_WIDTH}px`,
+            ...lookStyle(roomLook.look),
           } as React.CSSProperties
         }
       >
@@ -264,7 +274,7 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
           className={cn(
             "flex gap-0.5 overflow-x-auto border-b border-border px-2 py-1.5",
             // Phones: an iOS-style segmented control.
-            "max-sm:mx-3 max-sm:my-2 max-sm:grid max-sm:grid-cols-4 max-sm:rounded-xl max-sm:border-0 max-sm:bg-ink-1 max-sm:p-0.5",
+            "max-sm:mx-3 max-sm:my-2 max-sm:grid max-sm:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] max-sm:rounded-xl max-sm:border-0 max-sm:bg-ink-1 max-sm:p-0.5",
           )}
         >
           {(
@@ -280,7 +290,11 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
               role="tab"
               type="button"
               aria-selected={tab === id}
-              onClick={() => setTab(id)}
+              onClick={() => {
+                setTab(id);
+                setSearching(false);
+                setJumpTo(null);
+              }}
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors",
                 "max-sm:justify-center max-sm:rounded-[0.6rem] max-sm:px-1 max-sm:text-[13px]",
@@ -290,11 +304,52 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
               <Icon className="size-4 max-sm:hidden" /> {label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              setTab("chat");
+              setSearching((s) => !s);
+              setJumpTo(null);
+            }}
+            aria-label="Search messages"
+            aria-pressed={searching}
+            data-testid="chat-search-button"
+            className={cn(
+              "ml-auto grid shrink-0 place-items-center rounded-lg px-2 py-1.5 transition-colors max-sm:ml-0 max-sm:rounded-[0.6rem] [&_svg]:size-4",
+              searching ? "bg-ink-3 text-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Search />
+          </button>
+          <Popover>
+            <PopoverTrigger
+              aria-label="Room look"
+              data-testid="room-look-button"
+              className="grid shrink-0 place-items-center rounded-lg px-2 py-1.5 text-muted-foreground transition-colors hover:text-foreground max-sm:rounded-[0.6rem] [&_svg]:size-4"
+            >
+              <Palette />
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80 rounded-2xl p-4">
+              <RoomLookPicker
+                look={roomLook.look}
+                onChange={(next) => void roomLook.setLook(next).then((err) => err && toast.error(err))}
+              />
+            </PopoverContent>
+          </Popover>
         </div>
 
-        {tab === "chat" && (
+        {tab === "chat" && searching && (
+          <ChatSearch
+            onClose={() => setSearching(false)}
+            onPick={(id) => {
+              setSearching(false);
+              setJumpTo({ id, n: Date.now() });
+            }}
+          />
+        )}
+        {tab === "chat" && !searching && (
           <>
-            <MessageList active={tab === "chat"} onReply={setReplyTo} onOpenImage={openFromChat} />
+            <MessageList active={tab === "chat"} onReply={setReplyTo} onOpenImage={openFromChat} jumpTo={jumpTo} />
             <Composer replyTo={replyTo} onCancelReply={() => setReplyTo(null)} gifsEnabled={gifsEnabled} />
           </>
         )}

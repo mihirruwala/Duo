@@ -104,6 +104,8 @@ export type ControlSessionRow = {
   end_reason: string | null;
 };
 
+export type RoomLookRow = { room_id: string; wallpaper: string; accent: string; updated_by: string | null; updated_at: string };
+
 export type Database = {
   public: {
     Tables: {
@@ -142,6 +144,11 @@ export type Database = {
         ListItemRow,
         Pick<ListItemRow, "list_id" | "body"> & Partial<Pick<ListItemRow, "id" | "done">>,
         Partial<Pick<ListItemRow, "body" | "done">>
+      >;
+      room_looks: Table<
+        RoomLookRow,
+        Pick<RoomLookRow, "room_id"> & Partial<Pick<RoomLookRow, "wallpaper" | "accent">>,
+        Partial<Pick<RoomLookRow, "wallpaper" | "accent">>
       >;
     };
     Views: { [_ in never]: never };
