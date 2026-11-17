@@ -46,7 +46,7 @@ test("room look is shared live, and search finds and jumps to old messages", asy
   // Search: the hit is highlighted, LIKE wildcards are plain text, and picking a hit jumps to it.
   await say(hana, "the sushi place on 5th is open till 11");
   await say(gabe, "100% yes");
-  for (let i = 0; i < 25; i++) await say(gabe, `filler ${i}`);
+  for (let i = 0; i < 25; i++) await say(gabe, `filler #${i}.`);
   await gabe.getByTestId("chat-search-button").click();
   await gabe.getByLabel("Search messages").fill("sushi");
   const hit = gabe.getByTestId("search-hit");

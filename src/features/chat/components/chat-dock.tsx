@@ -311,7 +311,7 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
               setSearching((s) => !s);
               setJumpTo(null);
             }}
-            aria-label="Search messages"
+            aria-label="Search the chat"
             aria-pressed={searching}
             data-testid="chat-search-button"
             className={cn(
