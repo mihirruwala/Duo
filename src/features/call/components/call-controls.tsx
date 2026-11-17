@@ -287,7 +287,7 @@ export function CallControls({
             >
               <Ellipsis />
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="end" className="w-64">
+            <DropdownMenuContent side="top" align="end" className="w-72">
               {onReact && (
                 <div className="flex justify-between px-1 py-1" role="group" aria-label="Reactions">
                   {CALL_REACTIONS.map((e) => (

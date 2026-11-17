@@ -300,10 +300,8 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
               </Tooltip>
               <PopoverContent className="w-auto rounded-2xl p-2" side="top">
                 <ReactionPicker
-                  onPick={(e) => {
-                    props.onReact(m.id, e);
-                    setPickerOpen(false);
-                  }}
+                  selected={reactions.filter((r) => r.mine).map((r) => r.emoji)}
+                  onPick={(e) => props.onReact(m.id, e)}
                 />
               </PopoverContent>
             </Popover>

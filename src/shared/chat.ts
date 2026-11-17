@@ -132,7 +132,7 @@ export const isStickerId = (id: string): id is StickerId => STICKERS.some((s) =>
 
 // ── Reactions ───────────────────────────────────────────────────────────────
 
-export const QUICK_REACTIONS = ["❤️", "😂", "😮", "😢", "🔥", "👍"] as const;
+export const QUICK_REACTIONS = ["❤️", "💗", "😂", "😮", "😢", "🔥", "👍"] as const;
 export const MORE_REACTIONS = [
   "😍",
   "🥹",

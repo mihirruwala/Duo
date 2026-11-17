@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const FUN_TOPIC = "duo.fun";
-export const CALL_REACTIONS = ["❤️", "😂", "😮", "👏", "🔥", "🎉"] as const;
+export const CALL_REACTIONS = ["❤️", "💗", "😂", "😮", "👏", "🔥", "🎉"] as const;
 
 export const funMessageSchema = z.discriminatedUnion("t", [
   z.object({ v: z.literal(1), t: z.literal("react"), emoji: z.enum(CALL_REACTIONS) }),

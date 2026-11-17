@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   message_deleted: "That message was deleted.",
   not_editable: "Only text messages can be edited.",
   invalid_reply: "You can only reply to messages in this room.",
+  too_many_reactions: "That's the most reactions you can add to one message.",
 };
 
 const AUTH_MESSAGES: Record<string, string> = {

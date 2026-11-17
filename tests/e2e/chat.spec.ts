@@ -71,9 +71,17 @@ test("chat: realtime, replies, reactions, edits, receipts, media, Moments, persi
   await hostMsg.hover();
   await hostMsg.getByRole("button", { name: "React", exact: true }).click();
   await guest.getByRole("button", { name: "React ❤️" }).click();
-  await expect(msg(host, "hello gabe").first().getByTestId("reaction-chip")).toContainText("1");
-  await msg(host, "hello gabe").first().getByTestId("reaction-chip").click();
-  await expect(msg(guest, "hello gabe").first().getByTestId("reaction-chip")).toContainText("2");
+  // The picker stays open, so one person can add several reactions to a message.
+  await guest.getByRole("button", { name: "React 💗" }).click();
+  await expect(guest.getByRole("button", { name: "React 💗" })).toHaveAttribute("aria-pressed", "true");
+  await guest.keyboard.press("Escape");
+  const chip = (page: typeof host, text: string, emoji: string) =>
+    msg(page, text).first().getByTestId("reaction-chip").filter({ hasText: emoji });
+  await expect(chip(host, "hello gabe", "❤️")).toContainText("1");
+  await expect(chip(host, "hello gabe", "💗")).toContainText("1");
+  await chip(host, "hello gabe", "❤️").click();
+  await expect(chip(guest, "hello gabe", "❤️")).toContainText("2");
+  await expect(chip(guest, "hello gabe", "💗")).toContainText("1");
 
   // Edit → "edited" marker on both sides.
   await hoverAction(host, "hello gabe", "Edit");
@@ -171,7 +179,7 @@ test("chat: realtime, replies, reactions, edits, receipts, media, Moments, persi
   await openChat(guest);
   await expect(msg(guest, "hello gabe (edited)").getByTestId("edited")).toBeVisible();
   await expect(msg(guest, "hi hana!").getByTestId("reply-quote")).toContainText("hello gabe");
-  await expect(msg(guest, "hello gabe (edited)").getByTestId("reaction-chip")).toContainText("2");
+  await expect(msg(guest, "hello gabe (edited)").getByTestId("reaction-chip").filter({ hasText: "❤️" })).toContainText("2");
   await expect(guest.getByText("This message was deleted")).toBeVisible();
   await expect(guest.getByRole("img", { name: "Sleepy moon" })).toBeVisible();
   await expect(guest.getByTestId("chat-image").first()).toBeVisible();
