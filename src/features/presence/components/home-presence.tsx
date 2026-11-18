@@ -7,7 +7,6 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Bell, BellOff, PhoneCall } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { KNOCK_EVENT, OFFLINE, partnerPresenceFrom, type PartnerPresence } from "@/shared/presence";
 import { alertPerson, getAlertPrefs, notificationPermission, requestNotificationPermission, setAlertPrefs } from "../alerts";
@@ -157,83 +156,5 @@ export function AlertsControl() {
         {sound ? <Bell /> : <BellOff />} {sound ? "Chime on" : "Chime off"}
       </Button>
     </div>
-  );
-}
-
-type Member = { userId: string; displayName: string; avatarHue: number };
-
-const lightOf = (hue: number) => `oklch(0.76 0.15 ${hue})`;
-
-/**
- * A room's two lights: you and your person as two glowing orbs. Apart (and dimmer) while they're away,
- * drifting together when they're in the room, merged and pulsing while they're in the call.
- */
-export function RoomLights({
-  roomId,
-  members,
-  myId,
-  size = "lg",
-}: {
-  roomId: string;
-  members: Member[];
-  myId: string;
-  size?: "sm" | "lg";
-}) {
-  const p = use(PresenceContext)[roomId] ?? OFFLINE;
-  const state = p.inCall ? "call" : p.where === "room" ? "room" : "away";
-  const me = members.find((m) => m.userId === myId);
-  const them = members.find((m) => m.userId !== myId);
-  const lg = size === "lg";
-  const orb = lg ? "size-20" : "size-7";
-  const gap = { away: lg ? "-2.75rem" : "-0.9rem", room: lg ? "-1.25rem" : "-0.35rem", call: "0rem" }[state];
-  const label = them
-    ? state === "call"
-      ? `${them.displayName} is in the call`
-      : state === "room"
-        ? `${them.displayName} is in the room`
-        : `You and ${them.displayName}`
-    : "Waiting for your person";
-  return (
-    <span
-      className={cn("relative grid place-items-center", lg ? "h-28 w-full" : "size-10")}
-      data-testid="together-avatars"
-      data-state={state}
-      role="img"
-      aria-label={label}
-    >
-      {me && (
-        <span
-          className={cn(
-            "absolute rounded-full mix-blend-screen blur-[1px] transition-transform duration-1000 ease-[cubic-bezier(.2,.9,.3,1)]",
-            orb,
-          )}
-          style={{
-            background: lightOf(me.avatarHue),
-            boxShadow: `0 0 ${lg ? 50 : 16}px ${lightOf(me.avatarHue)}`,
-            transform: `translateX(${gap})`,
-          }}
-        />
-      )}
-      {them ? (
-        <span
-          className={cn(
-            "absolute rounded-full mix-blend-screen blur-[1px] transition-[transform,opacity] duration-1000 ease-[cubic-bezier(.2,.9,.3,1)]",
-            orb,
-            state === "away" && "opacity-55",
-            state === "call" && "motion-safe:animate-pulse",
-          )}
-          style={{
-            background: lightOf(them.avatarHue),
-            boxShadow: `0 0 ${lg ? 50 : 16}px ${lightOf(them.avatarHue)}`,
-            transform: `translateX(calc(${gap} * -1))`,
-          }}
-        />
-      ) : (
-        <span
-          className={cn("absolute rounded-full border-2 border-dashed border-cream/25", orb)}
-          style={{ transform: `translateX(calc(${gap} * -1))` }}
-        />
-      )}
-    </span>
   );
 }
