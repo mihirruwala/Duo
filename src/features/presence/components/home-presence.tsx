@@ -89,7 +89,18 @@ export function HomePresence({ myId, rooms, children }: { myId: string; rooms: H
 }
 
 /** Live status line for a room card. */
-export function RoomPresenceStatus({ roomId, slug, partnerName }: { roomId: string; slug: string; partnerName: string }) {
+/** `short`: for a column that already names your person ("Away" rather than "With Sneha"). */
+export function RoomPresenceStatus({
+  roomId,
+  slug,
+  partnerName,
+  short = false,
+}: {
+  roomId: string;
+  slug: string;
+  partnerName: string;
+  short?: boolean;
+}) {
   const p = use(PresenceContext)[roomId] ?? OFFLINE;
   if (p.inCall) {
     return (
@@ -108,7 +119,7 @@ export function RoomPresenceStatus({ roomId, slug, partnerName }: { roomId: stri
       ? ["bg-mint", `${partnerName} is in the room`, "room"]
       : p.online
         ? ["bg-mint/60", `${partnerName} is on DUO`, "online"]
-        : ["bg-violet", `With ${partnerName}`, "away"];
+        : ["bg-violet", short ? "Away" : `With ${partnerName}`, "away"];
   return (
     <span className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="room-presence" data-state={state}>
       <span className={`size-2 rounded-full ${dot}`} aria-hidden /> {text}

@@ -180,7 +180,9 @@ function RoomCard({ room, myId, index }: { room: RoomWithMembers; myId: string; 
         )}
       </span>
 
-      <div className="min-w-0 max-lg:hidden">{status}</div>
+      <div className="min-w-0 max-lg:hidden">
+        {partner ? <RoomPresenceStatus roomId={room.id} slug={room.slug} partnerName={partner.displayName} short /> : status}
+      </div>
 
       <Link
         href={`/r/${room.slug}`}
