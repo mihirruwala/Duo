@@ -31,9 +31,9 @@ export default async function SettingsPage() {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-2 pb-16 max-sm:gap-5 max-sm:pb-4 sm:px-6">
         <Link
           href="/home"
-          className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground max-sm:hidden"
+          className="inline-flex w-fit items-center gap-1.5 font-mono text-[11px] tracking-[0.3em] text-cream/55 uppercase hover:text-cream max-sm:hidden"
         >
-          <ArrowLeft className="size-4" /> All rooms
+          <ArrowLeft className="size-3.5" /> All rooms
         </Link>
         <h1 className="font-display text-5xl font-extrabold tracking-[-0.035em] max-sm:hidden">Settings</h1>
         <ProfileForm userId={user.id} initialName={name} initialHue={hue} />
