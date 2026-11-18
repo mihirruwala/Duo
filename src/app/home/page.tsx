@@ -118,8 +118,9 @@ function RoomCard({ room, myId, index }: { room: RoomWithMembers; myId: string; 
   const partner = room.members.find((m) => m.userId !== myId);
   const isHost = room.host_id === myId;
   const inviteLive = room.has_open_invite && room.invite_expires_at && new Date(room.invite_expires_at) > new Date();
+  // Shown under the name on phones and mid-size screens; the wide layout has its own column (below).
   const status = partner ? (
-    <RoomPresenceStatus roomId={room.id} slug={room.slug} partnerName={partner.displayName} />
+    <RoomPresenceStatus roomId={room.id} slug={room.slug} partnerName={partner.displayName} duplicate />
   ) : (
     <p className="flex items-center gap-2 text-sm text-muted-foreground">
       <Hourglass className="size-4 text-sun" aria-hidden />

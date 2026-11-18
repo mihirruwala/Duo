@@ -95,16 +95,23 @@ export function RoomPresenceStatus({
   slug,
   partnerName,
   short = false,
+  duplicate = false,
 }: {
   roomId: string;
   slug: string;
   partnerName: string;
   short?: boolean;
+  /** A second copy for another screen size: no test id, so each card exposes exactly one. */
+  duplicate?: boolean;
 }) {
   const p = use(PresenceContext)[roomId] ?? OFFLINE;
   if (p.inCall) {
     return (
-      <span className="flex items-center gap-2 text-sm font-semibold text-coral" data-testid="room-presence" data-state="call">
+      <span
+        className="flex items-center gap-2 text-sm font-semibold text-coral"
+        data-testid={duplicate ? undefined : "room-presence"}
+        data-state="call"
+      >
         <span className="size-2 animate-pulse rounded-full bg-coral" aria-hidden /> {partnerName} is in the call
         <Button asChild size="xs" variant="brand" className="relative z-[1] ml-auto">
           <Link href={`/r/${slug}`}>
@@ -121,7 +128,11 @@ export function RoomPresenceStatus({
         ? ["bg-mint/60", `${partnerName} is on DUO`, "online"]
         : ["bg-violet", short ? "Away" : `With ${partnerName}`, "away"];
   return (
-    <span className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="room-presence" data-state={state}>
+    <span
+      className="flex items-center gap-2 text-sm text-muted-foreground"
+      data-testid={duplicate ? undefined : "room-presence"}
+      data-state={state}
+    >
       <span className={`size-2 rounded-full ${dot}`} aria-hidden /> {text}
     </span>
   );
