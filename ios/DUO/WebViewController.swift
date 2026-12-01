@@ -1,3 +1,4 @@
+import Photos
 import SafariServices
 import UIKit
 import WebKit
@@ -71,6 +72,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         )
         // Haptics: the page calls window.webkit.messageHandlers.duoHaptic.postMessage("light").
         config.userContentController.add(HapticBridge(), name: "duoHaptic")
+        // Save photo: the page posts { name, type, data (base64) } and gets back "saved", "denied" or "failed".
+        config.userContentController.addScriptMessageHandler(PhotoSaveBridge(), contentWorld: .page, name: "duoSavePhoto")
 
         let background = UIColor(named: "LaunchBackground") ?? .black
         webView = WKWebView(frame: .zero, configuration: config)
@@ -299,5 +302,48 @@ private final class HapticBridge: NSObject, WKScriptMessageHandler {
         case "warning": notify.notificationOccurred(.warning)
         default: light.impactOccurred()
         }
+    }
+}
+
+/// Saves a photo the page hands over into the Photos library. Asks only for add access, never to read the library.
+private final class PhotoSaveBridge: NSObject, WKScriptMessageHandlerWithReply {
+    private static let maxBytes = 40 * 1024 * 1024
+
+    func userContentController(
+        _ controller: WKUserContentController,
+        didReceive message: WKScriptMessage,
+        replyHandler: @escaping (Any?, String?) -> Void
+    ) {
+        let origin = message.frameInfo.securityOrigin
+        guard message.frameInfo.isMainFrame, origin.protocol == "https",
+              DUOLinks.hosts.contains(origin.host.lowercased()),
+              let body = message.body as? [String: Any],
+              let base64 = body["data"] as? String,
+              base64.count <= Self.maxBytes * 4 / 3 + 4,
+              let data = Data(base64Encoded: base64),
+              let image = UIImage(data: data) else {
+            replyHandler("failed", nil)
+            return
+        }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            guard status == .authorized || status == .limited else {
+                DispatchQueue.main.async { replyHandler("denied", nil) }
+                return
+            }
+            Self.save(data) { ok in
+                if ok { return DispatchQueue.main.async { replyHandler("saved", nil) } }
+                // Photos can't take every format as-is (WebP, for one); fall back to a JPEG copy.
+                guard let jpeg = image.jpegData(compressionQuality: 0.92) else {
+                    return DispatchQueue.main.async { replyHandler("failed", nil) }
+                }
+                Self.save(jpeg) { ok in DispatchQueue.main.async { replyHandler(ok ? "saved" : "failed", nil) } }
+            }
+        }
+    }
+
+    private static func save(_ data: Data, done: @escaping (Bool) -> Void) {
+        PHPhotoLibrary.shared().performChanges({
+            PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
+        }, completionHandler: { ok, _ in done(ok) })
     }
 }

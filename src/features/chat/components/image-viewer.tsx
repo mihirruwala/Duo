@@ -2,11 +2,12 @@
 
 /* eslint-disable @next/next/no-img-element -- signed private / remote GIF URLs */
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Loader2, Minus, Plus, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { gifMetaSchema } from "@/shared/chat";
 import type { AttachmentRow } from "@/shared/database";
 import type { ChatMessage } from "../chat-reducer";
+import { prefetchPhoto, saveAttachmentPhoto, saveWithToast } from "../save-photo";
 import { useSignedUrl } from "../signed-urls";
 
 export type ViewerItem = { message: ChatMessage; attachment: AttachmentRow | undefined };
@@ -53,6 +54,13 @@ export function ImageViewer({ items, openId, onClose }: { items: ViewerItem[]; o
   }, [openId, go]);
 
   const item = items[index];
+  const photo = item?.message.kind === "image" ? item.attachment : undefined;
+  const [saving, setSaving] = useState(false);
+
+  // Fetch the shown photo ahead of a tap on Save (see save-photo.ts).
+  useEffect(() => {
+    if (openId && photo) prefetchPhoto(photo.storage_path, photo.file_name, photo.mime_type).catch(() => {});
+  }, [openId, photo]);
 
   return (
     <Dialog open={openId !== null && !!item} onOpenChange={(o) => !o && onClose()}>
@@ -77,6 +85,20 @@ export function ImageViewer({ items, openId, onClose }: { items: ViewerItem[]; o
             <ViewerButton label="Zoom in" onClick={() => setZoom((z) => Math.min(4, z + 0.5))}>
               <Plus />
             </ViewerButton>
+            {photo && (
+              <ViewerButton
+                label="Save photo"
+                onClick={() => {
+                  if (saving) return;
+                  setSaving(true);
+                  void saveWithToast(() => saveAttachmentPhoto(photo.storage_path, photo.file_name, photo.mime_type)).finally(
+                    () => setSaving(false),
+                  );
+                }}
+              >
+                {saving ? <Loader2 className="animate-spin" /> : <Download />}
+              </ViewerButton>
+            )}
             <ViewerButton label="Close" onClick={onClose}>
               <X />
             </ViewerButton>

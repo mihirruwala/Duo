@@ -9,6 +9,7 @@ import { useMaybeChat } from "@/features/chat/chat-provider";
 import { alertPerson } from "@/features/presence/alerts";
 import { countInCall } from "../call-summary";
 import { CALL_REACTIONS, encodeFun, FUN_TOPIC, parseFun, type FunMessage } from "@/shared/fun";
+import { savePhotoFile, saveWithToast } from "@/features/chat/save-photo";
 
 type Floating = { id: number; emoji: string; x: number; name: string };
 const MAX_FLOATING = 30;
@@ -116,7 +117,10 @@ export function useCallFun() {
     if (!chat) return;
     const id = await chat.sendPhoto(file, { saveToMoments: true });
     if (id) countInCall("photos");
-    if (id) toast.success("Saved to Moments ✨");
+    if (id)
+      toast.success("Saved to Moments ✨", {
+        action: { label: "Save", onClick: () => void saveWithToast(() => savePhotoFile(file)) },
+      });
     else toast.error("The photo couldn't be sent.");
   });
   useEffect(() => {

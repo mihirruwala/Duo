@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import type { Page } from "@playwright/test";
 import { expect, hasBackend, test } from "./fixtures";
@@ -115,6 +116,14 @@ test("chat: realtime, replies, reactions, edits, receipts, media, Moments, persi
   await expect(guest.getByTestId("viewer-image")).toBeVisible();
   await guest.keyboard.press("+");
   await expect(guest.getByTestId("image-viewer")).toContainText("150%");
+  // Save: on desktop it's a download of the original bytes, under the original name.
+  const [saved] = await Promise.all([
+    guest.waitForEvent("download"),
+    guest.getByRole("button", { name: "Save photo" }).click(),
+  ]);
+  expect(saved.suggestedFilename()).toBe("sunset.png");
+  expect((await readFile(await saved.path())).equals(png)).toBe(true);
+  await expect(guest.getByText("Downloaded")).toBeVisible();
   await guest.keyboard.press("Escape");
   await expect(guest.getByTestId("image-viewer")).toHaveCount(0);
 

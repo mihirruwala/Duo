@@ -40,7 +40,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>DUO uses your microphone for calls with your person, and for voice and video notes you choose to send.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>DUO saves photos and videos you choose to download from your chat.</string>
+	<string>DUO saves the photos you choose to keep from your chat and photo booth.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

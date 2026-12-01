@@ -1,7 +1,18 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
-import { AlertCircle, Bookmark, BookmarkCheck, Copy, CornerUpLeft, Pencil, Reply, SmilePlus, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  Bookmark,
+  BookmarkCheck,
+  Copy,
+  CornerUpLeft,
+  Download,
+  Pencil,
+  Reply,
+  SmilePlus,
+  Trash2,
+} from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -11,6 +22,7 @@ import { formatDuration, MAX_MESSAGE_LENGTH } from "@/shared/chat";
 import type { AttachmentRow, ReactionRow } from "@/shared/database";
 import { summarizeReactions, type ChatMessage } from "../chat-reducer";
 import type { Person } from "../chat-provider";
+import { prefetchPhoto, saveAttachmentPhoto, saveWithToast } from "../save-photo";
 import { MessageContent } from "./message-content";
 import { ReactionPicker } from "./reaction-picker";
 
@@ -135,6 +147,12 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
     if (g?.mode === "swipe" && g.armed) props.onReply(m.id);
     setSwipeX(0);
   };
+  const photo = m.kind === "image" ? props.attachment : undefined;
+  // A long-press shows Save; fetch the photo now so the share sheet can open on the tap (see save-photo.ts).
+  useEffect(() => {
+    if (held && photo) prefetchPhoto(photo.storage_path, photo.file_name, photo.mime_type).catch(() => {});
+  }, [held, photo]);
+
   useEffect(() => {
     if (!held) return;
     const close = (e: PointerEvent) => {
@@ -356,6 +374,17 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
             {media && (
               <Action label={props.saved ? "Remove from Moments" : "Save to Moments"} onClick={() => props.onToggleMoment(m.id)}>
                 {props.saved ? <BookmarkCheck className="text-sun" /> : <Bookmark />}
+              </Action>
+            )}
+            {photo && (
+              <Action
+                label="Save photo"
+                onClick={() => {
+                  setHeld(false);
+                  void saveWithToast(() => saveAttachmentPhoto(photo.storage_path, photo.file_name, photo.mime_type));
+                }}
+              >
+                <Download />
               </Action>
             )}
             {mine && m.kind === "text" && (
