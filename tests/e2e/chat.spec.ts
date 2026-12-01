@@ -67,6 +67,22 @@ test("chat: realtime, replies, reactions, edits, receipts, media, Moments, persi
   await reply.getByTestId("reply-quote").click();
   await expect(msg(host, "hello gabe").first()).toHaveClass(/bg-coral/);
 
+  // Trackpad: a two-finger swipe right on a message replies to it; an emoji goes in at the cursor.
+  const bubble = msg(host, "hi hana!").locator('[tabindex="0"]').first();
+  const box = (await bubble.boundingBox())!;
+  await host.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 20; i++) await host.mouse.wheel(-15, 0);
+  await expect(host.getByTestId("reply-bar")).toContainText("Replying to Gabe");
+  await host.getByTestId("composer").fill("yes ");
+  await host.getByRole("button", { name: "Emoji", exact: true }).click();
+  await host.getByLabel("Search emoji").fill("sparkles");
+  await host.getByRole("gridcell", { name: "sparkles", exact: true }).click();
+  await host.keyboard.press("Escape");
+  await expect(host.getByTestId("composer")).toHaveValue("yes ✨");
+  await expect(host.getByTestId("composer")).toBeFocused();
+  await host.getByTestId("composer").press("Enter");
+  await expect(msg(guest, "yes ✨").getByTestId("reply-quote")).toContainText("hi hana!");
+
   // Reactions sync both ways with counts.
   const hostMsg = msg(guest, "hello gabe").first();
   await hostMsg.hover();

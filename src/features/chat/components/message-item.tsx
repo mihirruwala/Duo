@@ -147,6 +147,33 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
     if (g?.mode === "swipe" && g.armed) props.onReply(m.id);
     setSwipeX(0);
   };
+  // Trackpad: a two-finger swipe to the right replies too. Wheel events have no "end", so the gesture
+  // is over once they stop for a moment; it replies once per swipe, as soon as it passes the threshold.
+  const wheel = useRef<{ x: number; fired: boolean; idle: ReturnType<typeof setTimeout> | null }>({
+    x: 0,
+    fired: false,
+    idle: null,
+  });
+  const onWheel = (e: React.WheelEvent) => {
+    if (deleted || editing || !confirmed || e.ctrlKey) return;
+    const w = wheel.current;
+    if (w.x === 0 && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // a vertical scroll, not a swipe
+    if (w.idle) clearTimeout(w.idle);
+    w.idle = setTimeout(() => {
+      wheel.current = { x: 0, fired: false, idle: null };
+      setSwipeX(0);
+    }, 140);
+    if (w.fired) return; // let the swipe's momentum run out without replying again
+    w.x = Math.min(80, Math.max(0, w.x - e.deltaX * 0.5));
+    setSwipeX(w.x);
+    if (w.x >= SWIPE_REPLY) {
+      w.fired = true;
+      props.onReply(m.id);
+      setSwipeX(0);
+    }
+  };
+  useEffect(() => () => clearTimeout(wheel.current.idle ?? undefined), []);
+
   const photo = m.kind === "image" ? props.attachment : undefined;
   // A long-press shows Save; fetch the photo now so the share sheet can open on the tap (see save-photo.ts).
   useEffect(() => {
@@ -241,6 +268,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
           onPointerUp={onPressEnd}
           onPointerCancel={onPressEnd}
           onPointerMove={onPressMove}
+          onWheel={onWheel}
           onContextMenu={(e) => {
             // The long-press is ours on touch screens; no system menu on top of it.
             if (window.matchMedia("(hover: none)").matches) e.preventDefault();

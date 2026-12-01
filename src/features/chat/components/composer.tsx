@@ -2,7 +2,7 @@
 
 import { haptic } from "@/lib/haptics";
 import { useEffect, useRef, useState } from "react";
-import { FileUp, Loader2, Mic, Paperclip, SendHorizontal, Sticker, Trash2, Video, X } from "lucide-react";
+import { FileUp, Loader2, Mic, Paperclip, SendHorizontal, Smile, Sticker, Trash2, Video, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { formatDuration, MAX_MESSAGE_LENGTH, MAX_VIDEO_MS, MAX_VOICE_MS, UPLOAD_ACCEPT } from "@/shared/chat";
 import { useChat, type RecordedNote } from "../chat-provider";
 import { useNoteRecorder } from "../use-note-recorder";
+import { EmojiPicker } from "./emoji-picker";
 import { GifPicker } from "./gif-picker";
 import { replySnippet } from "./message-item";
 import { StickerPicker } from "./sticker-picker";
@@ -27,6 +28,7 @@ export function Composer({
   const [text, setText] = useState("");
   const [gifOpen, setGifOpen] = useState(false);
   const [stickerOpen, setStickerOpen] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const reply = replyTo ? chat.state.messages[replyTo] : undefined;
@@ -61,6 +63,16 @@ export function Composer({
     setText("");
     onCancelReply();
     inputRef.current?.focus();
+  }
+
+  /** Puts an emoji where the cursor is (or replaces the selection), and keeps the cursor after it. */
+  function insertEmoji(emoji: string) {
+    const el = inputRef.current;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    setText(text.slice(0, start) + emoji + text.slice(end));
+    chat.notifyTyping();
+    requestAnimationFrame(() => el?.setSelectionRange(start + emoji.length, start + emoji.length));
   }
 
   function sendFiles(files: File[]) {
@@ -129,6 +141,24 @@ export function Composer({
               e.target.value = "";
             }}
           />
+
+          <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
+            <PopoverTrigger aria-label="Emoji" className={iconClass}>
+              <Smile />
+            </PopoverTrigger>
+            <PopoverContent
+              side="top"
+              align="start"
+              className="w-auto rounded-2xl p-3"
+              // Closing returns to the message, not the button, so you can keep typing.
+              onCloseAutoFocus={(e) => {
+                e.preventDefault();
+                inputRef.current?.focus();
+              }}
+            >
+              <EmojiPicker onPick={insertEmoji} />
+            </PopoverContent>
+          </Popover>
 
           <Popover open={stickerOpen} onOpenChange={setStickerOpen}>
             <PopoverTrigger aria-label="Stickers" className={iconClass}>
