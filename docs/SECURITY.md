@@ -55,6 +55,13 @@ Chat isn't end-to-end encrypted. A compromised device belonging to a member is o
   (members only). Postgres-changes are deliberately not used (RLS can't filter DELETE events there).
 - _Verified on the live project:_ an outsider's subscribe returns `Unauthorized`; a _public_ channel with the same
   topic receives nothing; spoofed public events don't reach members.
+- The landing page's lights are the one place anonymous visitors use Realtime. They can only join the topic
+  `landing:lobby`, only for presence and broadcast, and every message is checked against a schema before use
+  (`tests/db/landing-lobby.test.ts` proves anonymous users can't reach `room:` topics). Every message goes to
+  everyone on that topic, so only the two visitors who have been on the page longest stay on it. Anyone who arrives
+  after them leaves straight away. That limit is enforced by the browser, so someone could still script lots of
+  connections to use up the Realtime quota. If that ever happens, drop the `duo_lobby_*` policies and the lights
+  simply don't show.
 
 ### Files
 

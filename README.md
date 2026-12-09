@@ -2,6 +2,10 @@
 
 A private video-call space for two people. Call, chat, share your screen, and with permission, let the other person take the wheel in a browser tab.
 
+**Try it:** [duoforyou.cv](https://duoforyou.cv). The [demo room](https://duoforyou.cv/try) works without an account,
+and the [DUO Control](https://chromewebstore.google.com/detail/dladgepdjenmmkehkknjilppcmofaaei) Chrome extension adds
+remote control of a shared tab.
+
 I built it for one person, so everything is designed around exactly two people in a room. Besides calling and chat you can:
 
 - watch YouTube together in sync, or share a tab with a show playing (Watch mode)
