@@ -12,11 +12,18 @@ import { cn } from "@/lib/utils";
  * where their pointer is) and they see yours (coral). Anonymous: a random id per visit, a position, nothing
  * else. Desktop pointers only. One other visitor at a time, so it stays "two". Off with one click,
  * remembered on this device. If the channel can't be joined, nothing shows.
+ *
+ * Only the two visitors who have been here longest keep the channel. Anyone who arrives while two are
+ * already here leaves it straight away: every move is broadcast to everyone on the topic, so a busy
+ * day would otherwise cost (visitors squared) realtime messages.
  */
 
 const TOPIC = "landing:lobby";
 const OFF_KEY = "duo:lobby-off";
 const move = z.object({ id: z.string().regex(/^[a-z0-9]{6,16}$/), x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+
+const PAIR = 2;
+const presenceMeta = z.object({ at: z.number() }).partial();
 
 type Pos = { x: number; y: number }; // x: share of viewport width, y: share of page height
 
@@ -51,10 +58,18 @@ export function LobbyLights() {
     let partner: string | null = null;
 
     const pick = () => {
-      const keys = Object.keys(channel?.presenceState() ?? {})
-        .filter((k) => k !== id)
-        .sort();
-      const next = keys[0] ?? null;
+      // Oldest first; ties broken by id so every visitor computes the same order.
+      const ranked = Object.entries(channel?.presenceState() ?? {})
+        .map(([k, metas]) => ({ k, at: presenceMeta.safeParse(metas[0]).data?.at ?? Number.MAX_SAFE_INTEGER }))
+        .sort((a, b) => a.at - b.at || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0))
+        .map((e) => e.k);
+      const mine = ranked.indexOf(id);
+      if (mine === -1) return; // our own presence hasn't synced yet
+      if (mine >= PAIR) {
+        setEnabled(false); // two are already here: leave the channel (cleanup below removes it)
+        return;
+      }
+      const next = ranked.slice(0, PAIR).find((k) => k !== id) ?? null;
       if (next !== partner) {
         partner = next;
         setOther(next);
