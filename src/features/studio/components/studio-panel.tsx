@@ -10,6 +10,8 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { BACKGROUNDS, DEFAULT_STUDIO, EFFECTS, FACE_FILTERS, type FaceFilterId, type StudioConfig } from "@/shared/studio";
+import { DuoAvatar } from "@/components/duo/avatar";
+import { SPRITE_SVGS } from "../sprites";
 import type { StudioStats } from "../studio-processor";
 import {
   getCustomBackground,
@@ -20,8 +22,9 @@ import {
   useStudioConfig,
 } from "../studio-store";
 
-type Tab = "animals" | "funny" | "cartoon" | "backgrounds" | "effects";
+type Tab = "duo" | "animals" | "funny" | "cartoon" | "backgrounds" | "effects";
 const TABS: { id: Tab; label: string }[] = [
+  { id: "duo", label: "From our room" },
   { id: "animals", label: "Animals" },
   { id: "funny", label: "Funny" },
   { id: "cartoon", label: "Cartoon" },
@@ -29,7 +32,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "effects", label: "Live effects" },
 ];
 
-const FACE_EMOJI: Record<FaceFilterId, string> = {
+const FACE_EMOJI: Partial<Record<FaceFilterId, string>> = {
   dog: "🐶",
   cat: "🐱",
   sunglasses: "🕶️",
@@ -46,6 +49,10 @@ const EFFECT_SWATCH: Record<string, string> = {
   pixelate: "conic-gradient(#ea5a3d 0 25%,#9dc0e6 0 50%,#6a9a5c 0 75%,#ffc659 0)",
   night: "radial-gradient(circle,#4cff6a,#0b3a12)",
   invert: "linear-gradient(135deg,#1aa3c8,#ff9ec7)",
+  tomato: "radial-gradient(circle at 50% 50%,#ea5a3d 34%,#fff6ea 38%) 0 0/9px 9px",
+  blue: "radial-gradient(circle at 50% 50%,#5f8fc7 34%,#fff6ea 38%) 0 0/9px 9px",
+  snow: "radial-gradient(circle at 25% 30%,#fff 2px,transparent 3px) 0 0/19px 17px,radial-gradient(circle at 70% 75%,#fff 3px,transparent 4px) 0 0/29px 31px,#7f9fc4",
+  monsoon: "repeating-linear-gradient(100deg,#c9dcf0 0 1.5px,transparent 1.5px 9px),#4d6a7d",
 };
 
 export function StudioPanel({
@@ -53,15 +60,18 @@ export function StudioPanel({
   onOpenChange,
   track,
   stats,
+  seated = false,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   /** The (processed) local camera, for the live preview. */
   track: LocalVideoTrack | null | undefined;
   stats: StudioStats | null;
+  /** On the shared sofa the picture is already the way both of you see it. */
+  seated?: boolean;
 }) {
   const config = useStudioConfig();
-  const [tab, setTab] = useState<Tab>("funny");
+  const [tab, setTab] = useState<Tab>("duo");
   const [lastFace, setLastFace] = useState<FaceFilterId>("sunglasses");
   const fileRef = useRef<HTMLInputElement>(null);
   const supported = studioSupported();
@@ -87,7 +97,12 @@ export function StudioPanel({
           </p>
         ) : (
           <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
-            <StudioPreview track={track} stats={stats} />
+            <StudioPreview track={track} stats={stats} seated={seated} />
+            {seated && (
+              <p className="text-sm text-muted-foreground">
+                You&rsquo;re on the sofa. Your own background comes back when you get up.
+              </p>
+            )}
 
             <div className="grid gap-3 sm:grid-cols-3">
               <ToggleRow
@@ -138,14 +153,14 @@ export function StudioPanel({
             </div>
 
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="tabpanel">
-              {(tab === "animals" || tab === "funny" || tab === "cartoon") && (
+              {(tab === "duo" || tab === "animals" || tab === "funny" || tab === "cartoon") && (
                 <>
                   <Option label="None" selected={config.face === "none"} onClick={() => set({ face: "none" })}>
                     <Ban className="size-6 text-muted-foreground" />
                   </Option>
                   {FACE_FILTERS.filter((f) => f.category === tab).map((f) => (
                     <Option key={f.id} label={f.label} selected={config.face === f.id} onClick={() => set({ face: f.id })}>
-                      <span className="text-3xl">{FACE_EMOJI[f.id]}</span>
+                      {f.category === "duo" ? <PropArt id={f.id} /> : <span className="text-3xl">{FACE_EMOJI[f.id]}</span>}
                     </Option>
                   ))}
                 </>
@@ -229,6 +244,18 @@ export function StudioPanel({
   );
 }
 
+/** The prop itself, so you can see what you're picking. */
+function PropArt({ id }: { id: FaceFilterId }) {
+  if (id === "cushion") return <DuoAvatar name="" hue={35} size="md" face className="size-14" />;
+  return (
+    <img
+      src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(SPRITE_SVGS[id] ?? "")}`}
+      alt=""
+      className="h-14 w-auto max-w-full object-contain"
+    />
+  );
+}
+
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
     <label className="flex items-center justify-between gap-3 rounded-2xl bg-ink-1 px-3 py-2.5 text-sm font-semibold">
@@ -293,7 +320,15 @@ function CustomBackgroundOption({ selected, onPick }: { selected: boolean; onPic
   );
 }
 
-function StudioPreview({ track, stats }: { track: LocalVideoTrack | null | undefined; stats: StudioStats | null }) {
+function StudioPreview({
+  track,
+  stats,
+  seated,
+}: {
+  track: LocalVideoTrack | null | undefined;
+  stats: StudioStats | null;
+  seated: boolean;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -311,7 +346,7 @@ function StudioPreview({ track, stats }: { track: LocalVideoTrack | null | undef
           muted
           playsInline
           autoPlay
-          className="h-full w-full -scale-x-100 object-cover"
+          className={cn("h-full w-full object-cover", !seated && "-scale-x-100")}
           data-testid="studio-preview"
         />
       ) : (

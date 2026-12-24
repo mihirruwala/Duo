@@ -14,6 +14,9 @@ import { savePhotoFile, saveWithToast } from "@/features/chat/save-photo";
 type Floating = { id: number; emoji: string; x: number; name: string };
 const MAX_FLOATING = 30;
 const COUNTDOWN_MS = 3000;
+/** Time to change faces between the photos of a strip. */
+const NEXT_SHOT_MS = 2000;
+type Booth = { id: string; endsAt: number; mine: boolean; shots: 1 | 4; taken: number };
 
 /**
  * In-call delight, both over LiveKit data messages (validated, allowlisted):
@@ -25,7 +28,8 @@ export function useCallFun() {
   const room = useRoomContext();
   const chat = useMaybeChat();
   const [floating, setFloating] = useState<Floating[]>([]);
-  const [booth, setBooth] = useState<{ id: string; endsAt: number; mine: boolean } | null>(null);
+  const [booth, setBooth] = useState<Booth | null>(null);
+  const strip = useRef<HTMLCanvasElement[]>([]);
   const nextId = useRef(0);
   const lastSent = useRef(0);
   const lastAsk = useRef(0);
@@ -67,12 +71,15 @@ export function useCallFun() {
   }, [publish]);
   const dismissPauseAsk = useCallback(() => setPauseAsk(null), []);
 
-  const startBooth = useCallback(() => {
-    if (booth) return;
-    const id = crypto.randomUUID();
-    setBooth({ id, endsAt: Date.now() + COUNTDOWN_MS, mine: true });
-    void publish({ v: 1, t: "booth", id, inMs: COUNTDOWN_MS });
-  }, [booth, publish]);
+  const startBooth = useCallback(
+    (shots: 1 | 4 = 1) => {
+      if (booth) return;
+      const id = crypto.randomUUID();
+      setBooth({ id, endsAt: Date.now() + COUNTDOWN_MS, mine: true, shots, taken: 0 });
+      void publish({ v: 1, t: "booth", id, inMs: COUNTDOWN_MS, ...(shots === 4 ? { shots } : {}) });
+    },
+    [booth, publish],
+  );
 
   const cancelBooth = useCallback(() => {
     if (!booth) return;
@@ -85,8 +92,10 @@ export function useCallFun() {
     if (!m) return;
     if (m.t === "react") show(m.emoji, from.name || "Them");
     else if (m.t === "booth") {
-      setBooth({ id: m.id, endsAt: Date.now() + m.inMs, mine: false });
-      toast(`${from.name || "Your person"} started the photo booth 📸`, { description: "Smile!" });
+      setBooth({ id: m.id, endsAt: Date.now() + m.inMs, mine: false, shots: m.shots ?? 1, taken: 0 });
+      toast(`${from.name || "Your person"} started the photo booth 📸`, {
+        description: m.shots ? "Four photos, two seconds apart." : "Smile!",
+      });
     } else if (m.t === "booth-cancel") setBooth((b) => (b?.id === m.id ? null : b));
     else if (m.t === "ask-pause") {
       const name = from.name || "Your person";
@@ -108,11 +117,15 @@ export function useCallFun() {
   }, [room]);
 
   // When the countdown ends: the person who started it takes the photo; both see the flash.
-  const capture = useEffectEvent(async (mine: boolean) => {
-    setBooth(null);
+  const capture = useEffectEvent(async (b: Booth) => {
+    const last = b.taken + 1 >= b.shots;
+    if (b.taken === 0) strip.current = [];
+    if (b.mine && b.shots > 1) strip.current.push(drawPair(960, 540));
+    setBooth(last ? null : { ...b, taken: b.taken + 1, endsAt: Date.now() + NEXT_SHOT_MS });
     flash();
-    if (!mine) return;
-    const file = await composeBoothPhoto();
+    if (!b.mine || !last) return;
+    const file = b.shots > 1 ? await composeStrip(strip.current) : await composeBoothPhoto();
+    strip.current = [];
     if (!file) return void toast.error("Couldn't take the photo.");
     if (!chat) return;
     const id = await chat.sendPhoto(file, { saveToMoments: true });
@@ -125,7 +138,7 @@ export function useCallFun() {
   });
   useEffect(() => {
     if (!booth) return;
-    const t = setTimeout(() => void capture(booth.mine), Math.max(0, booth.endsAt - Date.now()));
+    const t = setTimeout(() => void capture(booth), Math.max(0, booth.endsAt - Date.now()));
     return () => clearTimeout(t);
   }, [booth]);
 
@@ -149,7 +162,109 @@ function flash() {
   setTimeout(() => el.remove(), 500);
 }
 
-/** Both camera tiles side by side on a DUO card, as a JPEG File. */
+/**
+ * The two of you in one picture, the way the call shows it: one room when you're on the sofa, otherwise side by side.
+ */
+function drawPair(w: number, h: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d")!;
+  const tiles = ["tile-local", "tile-remote"].map((id) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`));
+  tiles.forEach((tile, i) => {
+    const left = tile?.dataset.side ? tile.dataset.side === "left" : i === 0;
+    const x = left ? 0 : w / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, 0, w / 2, h);
+    ctx.clip();
+    ctx.fillStyle = left ? "#ea5a3d" : "#9dc0e6";
+    ctx.fillRect(x, 0, w / 2, h);
+    const video = tile?.querySelector("video");
+    const wall = tile?.querySelector<HTMLImageElement>("img");
+    if (wall?.complete && wall.naturalWidth) cover(ctx, wall, wall.naturalWidth, wall.naturalHeight, x, 0, w / 2, h);
+    if (video?.videoWidth) {
+      const mirror = i === 0 && tile?.dataset.sofa !== "seated";
+      if (tile?.dataset.sofa === "framed") {
+        const f = { x: x + w * 0.06, y: h * 0.07, w: w * 0.38, h: h * 0.56 };
+        ctx.fillStyle = "#6b3a26";
+        ctx.fillRect(f.x - w * 0.006, f.y - w * 0.006, f.w + w * 0.012, f.h + w * 0.012);
+        cover(ctx, video, video.videoWidth, video.videoHeight, f.x, f.y, f.w, f.h, mirror);
+      } else cover(ctx, video, video.videoWidth, video.videoHeight, x, 0, w / 2, h, mirror);
+    } else drawCushionFace(ctx, x + w / 4 + (tile?.dataset.sofa ? (left ? 1 : -1) * w * 0.06 : 0), h * 0.6, h * 0.34, left);
+    ctx.restore();
+  });
+  return c;
+}
+
+/** Fill a box with a picture, cropping what doesn't fit. */
+function cover(
+  ctx: CanvasRenderingContext2D,
+  src: CanvasImageSource,
+  sw: number,
+  sh: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  mirror = false,
+) {
+  const k = Math.max(w / sw, h / sh);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.translate(x + w / 2, y + h / 2);
+  if (mirror) ctx.scale(-1, 1);
+  ctx.drawImage(src, (-sw * k) / 2, (-sh * k) / 2, sw * k, sh * k);
+  ctx.restore();
+}
+
+/** Camera off: their cushion sits in. */
+function drawCushionFace(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, left: boolean) {
+  roundRect(ctx, x - size / 2, y - size / 2, size, size, size * 0.24);
+  ctx.fillStyle = left ? "#f47c60" : "#b9d3ee";
+  ctx.fill();
+  ctx.fillStyle = "#2e0d17";
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(x + s * size * 0.17, y - size * 0.05, size * 0.06, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+const toFile = async (c: HTMLCanvasElement, name: string) => {
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.9));
+  return blob ? new File([blob], `${name}-${Date.now()}.jpg`, { type: "image/jpeg" }) : null;
+};
+
+function signCard(ctx: CanvasRenderingContext2D, x: number, right: number, y: number, k: number) {
+  ctx.fillStyle = "#2e0d17";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `800 ${64 * k}px system-ui, sans-serif`;
+  ctx.textAlign = "left";
+  ctx.fillText("duo", x, y);
+  ctx.font = `600 ${34 * k}px system-ui, sans-serif`;
+  ctx.textAlign = "right";
+  ctx.fillText(new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }), right, y - 4 * k);
+}
+
+/** Four photos down a strip of cream paper. */
+async function composeStrip(shots: HTMLCanvasElement[]): Promise<File | null> {
+  const [pad, w, h, gap] = [48, 960, 540, 28];
+  const c = document.createElement("canvas");
+  c.width = w + pad * 2;
+  c.height = pad + shots.length * (h + gap) + 120;
+  const ctx = c.getContext("2d");
+  if (!ctx || !shots.length) return null;
+  ctx.fillStyle = "#fff6ea";
+  ctx.fillRect(0, 0, c.width, c.height);
+  shots.forEach((s, i) => ctx.drawImage(s, pad, pad + i * (h + gap)));
+  signCard(ctx, pad, c.width - pad, c.height - 54, 1);
+  return toFile(c, "duo-photo-strip");
+}
+
+/** Both cameras on a DUO card, as a JPEG File. */
 async function composeBoothPhoto(): Promise<File | null> {
   const local = document.querySelector<HTMLVideoElement>('[data-testid="tile-local"] video');
   const remote = document.querySelector<HTMLVideoElement>('[data-testid="tile-remote"] video');
@@ -164,6 +279,13 @@ async function composeBoothPhoto(): Promise<File | null> {
   c.height = H;
   const ctx = c.getContext("2d");
   if (!ctx) return null;
+  if (document.querySelector('[data-testid="tile-local"][data-sofa]')) {
+    ctx.fillStyle = "#fff6ea";
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(drawPair(1480, 832), 60, 50);
+    signCard(ctx, 60, W - 60, H - 44, 0.9);
+    return toFile(c, "duo-photo-booth");
+  }
   // Two rooms, one wall each.
   ctx.fillStyle = "#ea5a3d";
   ctx.fillRect(0, 0, W / 2, H);
@@ -200,17 +322,8 @@ async function composeBoothPhoto(): Promise<File | null> {
     }
     ctx.restore();
   }
-  ctx.fillStyle = "#2e0d17";
-  ctx.font = "800 64px system-ui, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("duo", 60, H - 70);
-  ctx.font = "600 34px system-ui, sans-serif";
-  ctx.textAlign = "right";
-  ctx.fillText(new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }), W - 60, H - 78);
-
-  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.9));
-  return blob ? new File([blob], `duo-photo-booth-${Date.now()}.jpg`, { type: "image/jpeg" }) : null;
+  signCard(ctx, 60, W - 60, H - 70, 1);
+  return toFile(c, "duo-photo-booth");
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -252,7 +365,9 @@ export function CallFunOverlay({ fun }: { fun: ReturnType<typeof useCallFun> }) 
         <div className="fixed inset-0 z-[55] grid place-items-center bg-night-2/50" role="alert" data-testid="booth-countdown">
           <div className="flex flex-col items-center gap-4">
             <span className="font-display text-[9rem] leading-none font-extrabold text-cream tabular-nums">{secs}</span>
-            <span className="rounded-full bg-night-2 px-4 py-1.5 text-sm font-semibold text-paper">Photo booth: smile! 📸</span>
+            <span className="rounded-full bg-night-2 px-4 py-1.5 text-sm font-semibold text-paper">
+              {fun.booth.shots > 1 ? `Photo ${fun.booth.taken + 1} of ${fun.booth.shots}` : "Photo booth: smile! 📸"}
+            </span>
             <button
               type="button"
               onClick={fun.cancelBooth}

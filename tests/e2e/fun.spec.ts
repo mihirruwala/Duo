@@ -27,6 +27,7 @@ test("in-call fun: floating reactions for both, photo booth with shared countdow
 
   // Booth, cancelled by the other person: nothing is taken.
   await hana.getByRole("button", { name: "Photo booth" }).click();
+  await hana.getByRole("menuitem", { name: "One photo" }).click();
   await expect(gabe.getByTestId("booth-countdown")).toBeVisible({ timeout: 5_000 });
   await gabe.getByTestId("booth-countdown").getByRole("button", { name: "Cancel" }).click();
   await expect(hana.getByTestId("booth-countdown")).toHaveCount(0, { timeout: 5_000 });
@@ -34,6 +35,7 @@ test("in-call fun: floating reactions for both, photo booth with shared countdow
 
   // Booth for real: both see the countdown, the photo lands in chat for both and in Moments.
   await hana.getByRole("button", { name: "Photo booth" }).click();
+  await hana.getByRole("menuitem", { name: "One photo" }).click();
   await expect(hana.getByTestId("booth-countdown")).toBeVisible();
   await expect(gabe.getByTestId("booth-countdown")).toBeVisible({ timeout: 5_000 });
   await expect(hana.getByText("Saved to Moments ✨")).toBeVisible({ timeout: 20_000 });
@@ -46,5 +48,24 @@ test("in-call fun: floating reactions for both, photo booth with shared countdow
       .toBe(1600);
     await p.getByRole("tab", { name: "Moments" }).click();
     await expect(p.getByTestId("moments-grid").getByRole("button", { name: /Open/ })).toHaveCount(1, { timeout: 10_000 });
+  }
+
+  // A strip: four photos from one countdown, delivered as a single tall picture.
+  await gabe.getByRole("button", { name: "Photo booth" }).click();
+  await gabe.getByRole("menuitem", { name: "Strip of four" }).click();
+  await expect(hana.getByText("Photo 4 of 4")).toBeVisible({ timeout: 12_000 });
+  for (const p of [hana, gabe]) {
+    await p.getByRole("tab", { name: "Chat" }).click();
+    await expect(p.getByTestId("chat-image")).toHaveCount(2, { timeout: 15_000 });
+    await expect
+      .poll(
+        () =>
+          p
+            .getByTestId("chat-image")
+            .last()
+            .evaluate((img: HTMLImageElement) => img.naturalHeight / img.naturalWidth),
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(2);
   }
 });

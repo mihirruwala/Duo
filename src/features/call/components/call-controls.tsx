@@ -4,6 +4,8 @@ import {
   Camera,
   Clapperboard,
   Ellipsis,
+  GalleryVertical,
+  Lamp,
   MessageCircle,
   MonitorUp,
   MonitorX,
@@ -93,6 +95,8 @@ export function CallControls({
   onFlipCamera,
   onReact,
   onPhotoBooth,
+  onSofa,
+  onSofaNow,
   onDraw,
   drawing,
   onWatch,
@@ -125,7 +129,11 @@ export function CallControls({
   /** Phones: front ↔ back camera (in the More menu). */
   onFlipCamera?: () => void;
   onReact?: (emoji: (typeof CALL_REACTIONS)[number]) => void;
-  onPhotoBooth?: () => void;
+  /** One photo, or a strip of four. */
+  onPhotoBooth?: (shots: 1 | 4) => void;
+  /** Sit together: join both videos into one room. */
+  onSofa?: () => void;
+  onSofaNow?: boolean;
   /** Open or close the shared drawing over the call. */
   onDraw?: () => void;
   drawing?: boolean;
@@ -242,6 +250,16 @@ export function CallControls({
             <Sparkles />
           </Control>
         )}
+        {onSofa && (
+          <Control
+            label={onSofaNow ? "Get up from the sofa" : "Sit together"}
+            tone={onSofaNow ? "accent" : "neutral"}
+            pressed={!!onSofaNow}
+            onClick={onSofa}
+          >
+            <Sofa />
+          </Control>
+        )}
         {onToggleHangout && (
           <Control
             label={hangout ? "Turn off hang-out mode" : "Hang-out mode"}
@@ -249,7 +267,7 @@ export function CallControls({
             pressed={hangout}
             onClick={onToggleHangout}
           >
-            <Sofa />
+            <Lamp />
           </Control>
         )}
         {onReact && (
@@ -276,9 +294,22 @@ export function CallControls({
           </Popover>
         )}
         {onPhotoBooth && (
-          <Control label="Photo booth" tone="neutral" onClick={onPhotoBooth}>
-            <Camera />
-          </Control>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="Photo booth"
+              className="grid size-11 place-items-center rounded-full bg-cream/12 text-foreground transition-colors hover:bg-cream/22 sm:size-12 [&_svg]:size-5"
+            >
+              <Camera />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="center" className="w-60">
+              <DropdownMenuItem onSelect={() => onPhotoBooth(1)}>
+                <Camera /> One photo
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onPhotoBooth(4)}>
+                <GalleryVertical /> Strip of four
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
         {onDraw && (
           <Control
@@ -325,6 +356,11 @@ export function CallControls({
                   <Sparkles /> Effects{effectsPaused ? " (paused)" : effectsOn ? " (on)" : ""}
                 </DropdownMenuItem>
               )}
+              {onSofa && (
+                <DropdownMenuItem onSelect={onSofa}>
+                  <Sofa /> {onSofaNow ? "Get up from the sofa" : "Sit together"}
+                </DropdownMenuItem>
+              )}
               {onFlipCamera && (
                 <DropdownMenuItem onSelect={onFlipCamera}>
                   <SwitchCamera /> Switch camera
@@ -332,13 +368,18 @@ export function CallControls({
               )}
               {onToggleHangout && (
                 <DropdownMenuItem onSelect={onToggleHangout}>
-                  <Sofa /> {hangout ? "Turn off hang-out mode" : "Hang-out mode"}
+                  <Lamp /> {hangout ? "Turn off hang-out mode" : "Hang-out mode"}
                 </DropdownMenuItem>
               )}
               {onPhotoBooth && (
-                <DropdownMenuItem onSelect={onPhotoBooth}>
-                  <Camera /> Photo booth
-                </DropdownMenuItem>
+                <>
+                  <DropdownMenuItem onSelect={() => onPhotoBooth(1)}>
+                    <Camera /> Photo booth
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onPhotoBooth(4)}>
+                    <GalleryVertical /> Photo strip
+                  </DropdownMenuItem>
+                </>
               )}
               {onDraw && (
                 <DropdownMenuItem onSelect={onDraw}>

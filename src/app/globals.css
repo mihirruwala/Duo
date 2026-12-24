@@ -175,6 +175,18 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
 }
+/* Sitting together: two halves of one 16:9 picture, as large as the space allows, with no gap at the seam. */
+.duo-stage[data-layout="sofa"] {
+  container-type: size;
+  grid-template-areas: "a b";
+  grid-template-columns: auto auto;
+  place-content: center;
+  gap: 0;
+}
+.duo-sofa-half {
+  width: min(50cqw, 88.889cqh);
+  aspect-ratio: 8 / 9;
+}
 .duo-stage[data-layout="solo"] {
   grid-template-areas: "main";
   grid-template-columns: minmax(0, 1fr);

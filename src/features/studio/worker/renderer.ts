@@ -36,11 +36,13 @@ in vec2 vUv; out vec4 o;
 uniform sampler2D uFrame, uMask, uBlur, uBg;
 uniform int uMode;      // 0 none, 1 blur, 2 image
 uniform vec4 uCover;    // background uv = uv * xy + zw (cover fit)
+uniform bool uFlip;     // mirror the person but not the background (the shared sofa)
 vec2 img(vec2 uv){ return vec2(uv.x, 1.0 - uv.y); }
 void main(){
-  vec3 fg = texture(uFrame, img(vUv)).rgb;
+  vec2 p = uFlip ? vec2(1.0 - vUv.x, vUv.y) : vUv;
+  vec3 fg = texture(uFrame, img(p)).rgb;
   if (uMode == 0) { o = vec4(fg, 1.0); return; }
-  float m = smoothstep(0.35, 0.8, texture(uMask, img(vUv)).r);
+  float m = smoothstep(0.35, 0.8, texture(uMask, img(p)).r);
   vec3 bg = uMode == 1 ? texture(uBlur, vUv).rgb : texture(uBg, img(vUv * uCover.xy + uCover.zw)).rgb;
   o = vec4(mix(bg, fg, m), 1.0);
 }`;
@@ -50,6 +52,38 @@ precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D uSrc; uniform int uEffect; uniform float uTime; uniform vec2 uRes;
 float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Three layers of flakes: near ones are larger, softer and faster.
+float snow(vec2 uv){
+  float a = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float k = float(i);
+    float cells = 7.0 + k * 6.0;
+    vec2 g = vec2(uv.x * uRes.x / uRes.y, uv.y) * cells;
+    g.y += uTime * (1.5 + k * 0.5);
+    float col = floor(g.x);
+    g.y += rnd(vec2(col, k)) * 9.0;
+    vec2 id = floor(g);
+    vec2 at = vec2(0.5 + 0.28 * sin(uTime * (0.5 + rnd(id)) + rnd(id + 3.1) * 6.283), 0.3 + 0.4 * rnd(id + 7.7));
+    float size = 0.09 + 0.07 * rnd(id + 1.3);
+    a = max(a, smoothstep(size, size * (0.25 + k * 0.2), length(fract(g) - at)) * step(0.35, rnd(id + 5.0)) * (0.95 - k * 0.2));
+  }
+  return a;
+}
+// Slanted streaks on two depths.
+float rain(vec2 uv){
+  float a = 0.0;
+  for (int i = 0; i < 2; i++) {
+    float k = float(i);
+    vec2 g = vec2(uv.x * uRes.x / uRes.y - uv.y * 0.12, uv.y);
+    g *= vec2(34.0 + k * 26.0, 2.6 + k);
+    float col = floor(g.x);
+    g.y += uTime * (6.5 + 2.0 * rnd(vec2(col, k + 2.0))) + rnd(vec2(col, k)) * 10.0;
+    vec2 f = fract(g);
+    float on = step(0.45, rnd(vec2(col, floor(g.y) + k * 17.0)));
+    a = max(a, smoothstep(0.16, 0.04, abs(f.x - 0.5)) * smoothstep(0.0, 0.1, f.y) * smoothstep(0.55, 0.1, f.y) * on * (0.55 - k * 0.2));
+  }
+  return a;
+}
 void main(){
   vec2 uv = vUv;
   if (uEffect == 5) { vec2 b = vec2(18.0) / uRes; uv = (floor(uv / b) + 0.5) * b; }
@@ -83,6 +117,23 @@ void main(){
     c = vec3(0.12, 1.0, 0.25) * g * smoothstep(0.78, 0.3, length(vUv - 0.5));
   }
   else if (uEffect == 7) c = 1.0 - c;
+  else if (uEffect == 8 || uEffect == 9) {
+    // Two-ink print on cream paper: wine for the shadows, a dot screen of the room's colour for the mid-tones.
+    vec3 ink = uEffect == 8 ? vec3(0.918, 0.353, 0.239) : vec3(0.373, 0.561, 0.780);
+    vec2 q = mat2(0.7071, -0.7071, 0.7071, 0.7071) * (vUv * uRes) / (uRes.y / 110.0);
+    float dot_ = length(fract(q) - 0.5);
+    float tone = smoothstep(0.02, 0.92, pow(l, 0.62));
+    vec3 paper = vec3(1.0, 0.965, 0.918);
+    float r = sqrt(clamp(1.0 - tone, 0.0, 1.0)) * 0.78;
+    c = mix(ink, paper, smoothstep(r - 0.07, r + 0.07, dot_));
+    c = mix(vec3(0.180, 0.051, 0.090), c, smoothstep(0.24, 0.42, tone + (0.35 - dot_) * 0.22));
+  }
+  else if (uEffect == 10) c = mix(c * vec3(0.93, 0.98, 1.05), vec3(1.0), snow(vUv));
+  else if (uEffect == 11) {
+    float gray = dot(c, vec3(0.299, 0.587, 0.114));
+    c = mix(c, vec3(gray), 0.3) * vec3(0.80, 0.90, 0.98);
+    c = mix(c, vec3(0.86, 0.93, 1.0), rain(vUv));
+  }
   o = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
@@ -216,7 +267,10 @@ export class Renderer {
     gl.uniform1i(this.u(p, name), unit);
   }
 
-  render(frame: VideoFrame, opts: { mode: 0 | 1 | 2; blurStrength: number; effect: number; time: number }) {
+  render(
+    frame: VideoFrame,
+    opts: { mode: 0 | 1 | 2; blurStrength: number; effect: number; time: number; sofa: boolean; flip: boolean },
+  ) {
     const gl = this.gl;
     const w = frame.displayWidth;
     const h = frame.displayHeight;
@@ -253,8 +307,15 @@ export class Renderer {
     // Cover-fit the background image into the frame.
     const fa = w / h;
     const ba = this.bgSize.w / this.bgSize.h;
-    const sx = fa < ba ? fa / ba : 1;
-    const sy = fa < ba ? 1 : ba / fa;
+    let sx = fa < ba ? fa / ba : 1;
+    let sy = fa < ba ? 1 : ba / fa;
+    // On the sofa, tiles show the middle 8:9 of the frame. A frame taller than that is cropped top and bottom
+    // instead of at the sides, so fit the same part of the picture to what will be visible.
+    if (opts.sofa && fa < 8 / 9) {
+      sx = 0.5;
+      sy = 8 / 9 / fa;
+    }
+    gl.uniform1i(this.u(c, "uFlip"), opts.flip ? 1 : 0);
     gl.uniform4f(this.u(c, "uCover"), sx, sy, (1 - sx) / 2, (1 - sy) / 2);
     this.draw(c, comp);
 

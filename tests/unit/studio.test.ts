@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { drawFaceFilter, poseFrom, smoothPose } from "@/features/studio/worker/face-overlay";
 import { studioSummary } from "@/features/studio/summary";
-import { DEFAULT_STUDIO, EFFECT_INDEX, EFFECTS, isStudioActive, studioConfigSchema, studioNeeds } from "@/shared/studio";
+import { DEFAULT_STUDIO, EFFECT_INDEX, EFFECTS, isStudioActive, skyFor, studioConfigSchema, studioNeeds } from "@/shared/studio";
 
 /** 478 landmarks, all at the image centre except the ones the overlay uses. */
 function landmarks(points: Record<number, [number, number]>) {
@@ -41,8 +41,23 @@ describe("face pose from landmarks", () => {
   });
 });
 
+describe("eyes and mouth", () => {
+  const base = { 33: [0.4, 0.5], 263: [0.6, 0.5], 1: [0.5, 0.6], 10: [0.5, 0.35] } as Record<number, [number, number]>;
+  it("tells a blink from open eyes, and talking from a closed mouth", () => {
+    const open = poseFrom(
+      landmarks({ ...base, 159: [0.45, 0.49], 145: [0.45, 0.515], 13: [0.5, 0.65], 14: [0.5, 0.72] }),
+      1000,
+      1000,
+    )!;
+    expect(open.blink).toEqual([0, 1]); // one eye open, the other shut: a wink
+    expect(open.mouth).toBeGreaterThan(0.5);
+    expect(poseFrom(landmarks(base), 1000, 1000)!.mouth).toBe(0);
+  });
+});
+
 describe("face filters draw their props at the anchors", () => {
   const pose = poseFrom(landmarks({ 33: [0.4, 0.5], 263: [0.6, 0.5], 1: [0.5, 0.6], 10: [0.5, 0.35] }), 1000, 1000)!;
+  const stage = { w: 1280, h: 720, sofa: null };
   const sprite = { width: 100, height: 50 } as ImageBitmap;
   const sprites = new Proxy({}, { get: () => sprite }) as Record<string, ImageBitmap>;
   const ctx = () => ({
@@ -62,9 +77,10 @@ describe("face filters draw their props at the anchors", () => {
     ["dog", 3],
     ["cat", 3],
     ["crown", 1],
+    ["paper-bag", 1],
   ] as const)("%s draws %i sprite(s), scaled to the face", (filter, n) => {
     const c = ctx();
-    drawFaceFilter(c as unknown as OffscreenCanvasRenderingContext2D, filter, pose, sprites, 0);
+    drawFaceFilter(c as unknown as OffscreenCanvasRenderingContext2D, filter, pose, sprites, 0, stage);
     expect(c.drawImage).toHaveBeenCalledTimes(n);
     const [, , , w] = c.drawImage.mock.calls[0]!;
     expect(w).toBeGreaterThan(pose.d * 0.8); // proportional to eye distance
@@ -72,29 +88,47 @@ describe("face filters draw their props at the anchors", () => {
 
   it("sunglasses sit on the eyes", () => {
     const c = ctx();
-    drawFaceFilter(c as unknown as OffscreenCanvasRenderingContext2D, "sunglasses", pose, sprites, 0);
+    drawFaceFilter(c as unknown as OffscreenCanvasRenderingContext2D, "sunglasses", pose, sprites, 0, stage);
     expect(c.translate).toHaveBeenCalledWith(pose.anchors.eyes.x, pose.anchors.eyes.y);
   });
 
   it("particle filters animate", () => {
     const hearts = ctx();
-    drawFaceFilter(hearts as unknown as OffscreenCanvasRenderingContext2D, "hearts", pose, sprites, 1.2);
+    drawFaceFilter(hearts as unknown as OffscreenCanvasRenderingContext2D, "hearts", pose, sprites, 1.2, stage);
     expect(hearts.drawImage.mock.calls.length).toBeGreaterThan(5);
     const confetti = ctx();
-    drawFaceFilter(confetti as unknown as OffscreenCanvasRenderingContext2D, "confetti", pose, sprites, 1.2);
+    drawFaceFilter(confetti as unknown as OffscreenCanvasRenderingContext2D, "confetti", pose, sprites, 1.2, stage);
     expect(confetti.fillRect.mock.calls.length).toBeGreaterThan(30);
   });
 });
 
 describe("studio config", () => {
   it("only computes what the look needs", () => {
-    expect(studioNeeds(DEFAULT_STUDIO)).toEqual({ segmentation: false, landmarks: false, effect: 0 });
-    expect(studioNeeds({ background: { kind: "blur", strength: 0.5 }, effect: "vhs", face: "none" })).toEqual({
+    expect(studioNeeds({ ...DEFAULT_STUDIO, sofa: null })).toEqual({ segmentation: false, landmarks: false, effect: 0 });
+    expect(studioNeeds({ background: { kind: "blur", strength: 0.5 }, effect: "vhs", face: "none", sofa: null })).toEqual({
       segmentation: true,
       landmarks: false,
       effect: EFFECT_INDEX.vhs,
     });
     expect(isStudioActive(DEFAULT_STUDIO)).toBe(false);
+  });
+
+  it("sitting on the sofa needs the cut-out, whatever the saved look is", () => {
+    expect(studioNeeds({ ...DEFAULT_STUDIO, sofa: "left" })).toEqual({ segmentation: true, landmarks: false, effect: 0 });
+  });
+
+  it("the sofa window follows the time of day", () => {
+    expect([3, 6, 7, 12, 16, 17, 18, 19, 23].map(skyFor)).toEqual([
+      "night",
+      "dusk",
+      "day",
+      "day",
+      "day",
+      "dusk",
+      "dusk",
+      "night",
+      "night",
+    ]);
   });
 
   it("every effect has a distinct shader index", () => {

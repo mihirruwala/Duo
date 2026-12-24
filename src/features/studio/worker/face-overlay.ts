@@ -5,11 +5,11 @@
  * forehead (10), nose tip (1) and the outer eye corners (33, 263). Offsets are expressed in units
  * of eye distance along the face's own axes, so props stay put as the head tilts and moves.
  */
-import type { FaceFilterId } from "@/shared/studio";
+import type { FaceFilterId, SofaSide } from "@/shared/studio";
 
 export type Landmark = { x: number; y: number; z?: number };
 
-type Part = { sprite: string; anchor: "eyes" | "nose" | "forehead"; width: number; dx: number; dy: number };
+type Part = { sprite: string; anchor: "eyes" | "nose" | "forehead" | "chin"; width: number; dx: number; dy: number };
 
 const PARTS: Partial<Record<FaceFilterId, Part[]>> = {
   sunglasses: [{ sprite: "sunglasses", anchor: "eyes", width: 2.35, dx: 0, dy: 0.05 }],
@@ -24,6 +24,7 @@ const PARTS: Partial<Record<FaceFilterId, Part[]>> = {
     { sprite: "cat-ear-r", anchor: "forehead", width: 0.95, dx: 0.75, dy: -0.75 },
     { sprite: "cat-whiskers", anchor: "nose", width: 2.5, dx: 0, dy: 0.12 },
   ],
+  "paper-bag": [{ sprite: "paper-bag", anchor: "eyes", width: 3.1, dx: 0, dy: 0.12 }],
   crown: [{ sprite: "crown", anchor: "forehead", width: 2.1, dx: 0, dy: -0.95 }],
 };
 
@@ -33,6 +34,9 @@ export type FacePose = {
   angle: number;
   d: number;
   anchors: Record<Part["anchor"], { x: number; y: number }>;
+  /** 0 = open, 1 = closed (each eye), and how far the mouth is open. */
+  blink: [number, number];
+  mouth: number;
 };
 
 export function poseFrom(lm: Landmark[], w: number, h: number): FacePose | null {
@@ -41,11 +45,26 @@ export function poseFrom(lm: Landmark[], w: number, h: number): FacePose | null 
   const r = p(263);
   const nose = p(1);
   const forehead = p(10);
-  if (!l || !r || !nose || !forehead) return null;
+  const chin = p(152);
+  if (!l || !r || !nose || !forehead || !chin) return null;
   const d = Math.hypot(r.x - l.x, r.y - l.y);
   if (d < 4) return null;
   const eyes = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 };
-  return { cx: eyes.x, cy: eyes.y, angle: Math.atan2(r.y - l.y, r.x - l.x), d, anchors: { eyes, nose, forehead } };
+  const gap = (a: number, b: number) => {
+    const [q, s] = [p(a), p(b)];
+    return q && s ? Math.hypot(q.x - s.x, q.y - s.y) / d : 0;
+  };
+  // Lid and lip distances in units of eye distance, so they don't depend on how close you sit.
+  const closed = (open: number) => Math.min(1, Math.max(0, (0.085 - open) / 0.045));
+  return {
+    cx: eyes.x,
+    cy: eyes.y,
+    angle: Math.atan2(r.y - l.y, r.x - l.x),
+    d,
+    anchors: { eyes, nose, forehead, chin },
+    blink: [closed(gap(159, 145)), closed(gap(386, 374))],
+    mouth: Math.min(1, Math.max(0, (gap(13, 14) - 0.03) / 0.4)),
+  };
 }
 
 /** Exponential smoothing so props don't jitter frame to frame. */
@@ -65,7 +84,11 @@ export function smoothPose(prev: FacePose | null, next: FacePose, alpha = 0.55):
       eyes: mixPt(prev.anchors.eyes, next.anchors.eyes),
       nose: mixPt(prev.anchors.nose, next.anchors.nose),
       forehead: mixPt(prev.anchors.forehead, next.anchors.forehead),
+      chin: mixPt(prev.anchors.chin, next.anchors.chin),
     },
+    // Blinks are quick: no smoothing, or they'd never close.
+    blink: next.blink,
+    mouth: mix(prev.mouth, next.mouth),
   };
 }
 
@@ -75,6 +98,7 @@ export function drawFaceFilter(
   pose: FacePose,
   sprites: Record<string, ImageBitmap>,
   time: number,
+  stage: { w: number; h: number; sofa: SofaSide | null },
 ) {
   const parts = PARTS[filter];
   if (parts) {
@@ -92,6 +116,8 @@ export function drawFaceFilter(
     }
     return;
   }
+  if (filter === "cushion") return drawCushion(ctx, pose, stage.sofa);
+  if (filter === "tin-can") return drawTinCan(ctx, pose, sprites["tin-can"], time, stage);
   if (filter === "hearts") return drawHearts(ctx, pose, sprites.heart, time);
   if (filter === "confetti") return drawConfetti(ctx, pose, time);
 }
@@ -112,7 +138,7 @@ function drawHearts(ctx: OffscreenCanvasRenderingContext2D, pose: FacePose, hear
   ctx.globalAlpha = 1;
 }
 
-const CONFETTI_COLORS = ["#ff8a6e", "#a593ff", "#7fe0c0", "#ffd36b", "#ff9ec7", "#8fd0ff"];
+const CONFETTI_COLORS = ["#ea5a3d", "#9dc0e6", "#ffc659", "#fff6ea", "#6a9a5c", "#3f6fb0"];
 
 function drawConfetti(ctx: OffscreenCanvasRenderingContext2D, pose: FacePose, time: number) {
   const n = 42;
@@ -132,4 +158,120 @@ function drawConfetti(ctx: OffscreenCanvasRenderingContext2D, pose: FacePose, ti
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+}
+
+const INK = "#2e0d17";
+
+/** Your head becomes your cushion from the logo. It blinks when you blink and its mouth opens when you talk. */
+function drawCushion(ctx: OffscreenCanvasRenderingContext2D, pose: FacePose, sofa: SofaSide | null) {
+  const { d } = pose;
+  const { forehead, chin } = pose.anchors;
+  const w = d * 3.2;
+  const h = d * 3.15;
+  const [fill, shade, light] = sofa === "right" ? ["#9dc0e6", "#7ba3cf", "#b9d3ee"] : ["#ea5a3d", "#c9432a", "#f47c60"];
+  ctx.save();
+  ctx.translate((forehead.x + chin.x) / 2, (forehead.y + chin.y) / 2);
+  ctx.rotate(pose.angle);
+  ctx.translate(0, -d * 0.34);
+  // Sides that puff out a little between the corners, like a stuffed cushion.
+  const outline = (k: number) => {
+    const [x, y, c] = [(w / 2) * k, (h / 2) * k, d * 0.5 * k];
+    const puff = d * 0.1 * k;
+    ctx.beginPath();
+    ctx.moveTo(-x + c, -y);
+    ctx.quadraticCurveTo(0, -y - puff, x - c, -y);
+    ctx.quadraticCurveTo(x, -y, x, -y + c);
+    ctx.quadraticCurveTo(x + puff, 0, x, y - c);
+    ctx.quadraticCurveTo(x, y, x - c, y);
+    ctx.quadraticCurveTo(0, y + puff, -x + c, y);
+    ctx.quadraticCurveTo(-x, y, -x, y - c);
+    ctx.quadraticCurveTo(-x - puff, 0, -x, -y + c);
+    ctx.quadraticCurveTo(-x, -y, -x + c, -y);
+    ctx.closePath();
+  };
+  outline(1);
+  ctx.fillStyle = shade;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.translate(-d * 0.07, -d * 0.09);
+  outline(0.985);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.restore();
+  // A stitched seam
+  outline(0.89);
+  ctx.setLineDash([d * 0.11, d * 0.09]);
+  ctx.lineCap = "round";
+  ctx.lineWidth = d * 0.03;
+  ctx.strokeStyle = light;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = INK;
+  pose.blink.forEach((closed, i) => {
+    const r = d * 0.17;
+    ctx.beginPath();
+    ctx.ellipse((i ? 1 : -1) * d * 0.5, -d * 0.04, r, Math.max(r * (1 - closed), d * 0.025), 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  const open = pose.mouth;
+  if (open > 0.06) {
+    ctx.beginPath();
+    ctx.ellipse(0, d * 0.62, d * (0.2 + 0.06 * open), d * (0.05 + 0.36 * open), 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, d * 0.46, d * 0.22, 0.25 * Math.PI, 0.75 * Math.PI);
+    ctx.lineWidth = d * 0.055;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * A tin can at your ear with a string that runs off towards your person. On the sofa both strings end at the same
+ * point on the seam, so if you both pick one up, it's one line between you.
+ */
+function drawTinCan(
+  ctx: OffscreenCanvasRenderingContext2D,
+  pose: FacePose,
+  can: ImageBitmap | undefined,
+  time: number,
+  { w, h, sofa }: { w: number; h: number; sofa: SofaSide | null },
+) {
+  if (!can) return;
+  const { d } = pose;
+  // The sofa picture is mirrored, so there "towards them" is the other way round for each side.
+  const dir = sofa === "left" ? -1 : sofa === "right" ? 1 : -1;
+  const ux = Math.cos(pose.angle);
+  const uy = Math.sin(pose.angle);
+  const at = (dx: number, dy: number) => ({
+    x: pose.anchors.eyes.x + (dx * ux - dy * uy) * d,
+    y: pose.anchors.eyes.y + (dx * uy + dy * ux) * d,
+  });
+  const ear = at(dir * 1.18, 0.42);
+  const back = at(dir * 1.7, 0.42);
+  // The middle 8:9 of the frame is what the sofa shows; its edge is the seam.
+  const seam = { x: w / 2 + dir * Math.min(w / 2, (h * 4) / 9), y: h * (0.68 + 0.008 * Math.sin(time * 1.6)) };
+  ctx.beginPath();
+  ctx.moveTo(back.x, back.y);
+  // Flat where it meets the seam, so the two halves make one curve.
+  ctx.quadraticCurveTo((back.x * 2 + seam.x) / 3, seam.y, seam.x, seam.y);
+  ctx.lineTo(dir < 0 ? 0 : w, seam.y);
+  ctx.lineCap = "round";
+  ctx.lineWidth = Math.max(3, h * 0.011);
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.lineWidth = Math.max(2, h * 0.0065);
+  ctx.strokeStyle = "#fff0c9";
+  ctx.stroke();
+  const cw = d * 1.15;
+  const ch = (cw * can.height) / can.width;
+  ctx.save();
+  ctx.translate(ear.x, ear.y);
+  ctx.rotate(pose.angle);
+  ctx.scale(dir, 1);
+  ctx.drawImage(can, -cw * 0.42, -ch / 2, cw, ch);
+  ctx.restore();
 }

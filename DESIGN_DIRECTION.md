@@ -48,6 +48,16 @@ and ends up pinned to the shared board.
 - No blur, glow, gradient text or small uppercase labels. Names over video sit on solid wine chips.
 - With the chat open on a wide screen, the room page moves over so the chat never covers Join.
 
+## Playing together
+
+- **Sit together** joins the two videos into one 16:9 picture with one sofa across the seam. Each device cuts its own person
+  out and paints its half behind them, so both people see the same picture and nothing extra is uploaded. No cut-out
+  (iPhone, hang-out mode, a slow computer): the video hangs in a frame on the wall. Camera off: their cushion sits down.
+- The halves are `public/sofa/<side>-<sky>.webp`, rendered from the landing page's 3D scene. The window shows day, dusk or
+  night by that person's own clock. The code is `src/features/call/fun/use-sofa.ts` and `[data-layout="sofa"]`.
+- New face props come from the story (cushion, tin can, paper bag). If both people hold a tin can on the sofa, the strings
+  meet in the middle.
+
 ## Where things are
 
 `src/features/landing/story/`: `chapters.ts` (distance, note position, camera and colour for each chapter),

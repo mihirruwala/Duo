@@ -20,10 +20,17 @@ export const EFFECTS = [
   { id: "pixelate", label: "Pixelate" },
   { id: "night", label: "Night vision" },
   { id: "invert", label: "Invert" },
+  { id: "tomato", label: "Tomato print" },
+  { id: "blue", label: "Blue print" },
+  { id: "snow", label: "Snowfall" },
+  { id: "monsoon", label: "Monsoon" },
 ] as const;
 export type EffectId = (typeof EFFECTS)[number]["id"];
 
 export const FACE_FILTERS = [
+  { id: "cushion", label: "Cushion", category: "duo" },
+  { id: "tin-can", label: "Tin can phone", category: "duo" },
+  { id: "paper-bag", label: "Paper bag", category: "duo" },
   { id: "dog", label: "Puppy", category: "animals" },
   { id: "cat", label: "Kitty", category: "animals" },
   { id: "sunglasses", label: "Cool shades", category: "funny" },
@@ -44,6 +51,10 @@ export const EFFECT_INDEX: Record<EffectId | "none", number> = {
   pixelate: 5,
   night: 6,
   invert: 7,
+  tomato: 8,
+  blue: 9,
+  snow: 10,
+  monsoon: 11,
 };
 
 export const studioConfigSchema = z.object({
@@ -62,13 +73,31 @@ export type StudioConfig = z.infer<typeof studioConfigSchema>;
 
 export const DEFAULT_STUDIO: StudioConfig = { background: { kind: "none" }, effect: "none", face: "none" };
 
+/** Which half of the shared sofa someone sits on. Both people see the same picture, so it isn't "me" and "them". */
+export type SofaSide = "left" | "right";
+export const SKIES = ["day", "dusk", "night"] as const;
+export type Sky = (typeof SKIES)[number];
+
+export function skyFor(hour: number): Sky {
+  if (hour >= 7 && hour < 17) return "day";
+  return (hour >= 5 && hour < 7) || (hour >= 17 && hour < 19) ? "dusk" : "night";
+}
+export const sofaArt = (side: SofaSide, sky: Sky) => `/sofa/${side}-${sky}.webp`;
+
+/** What the worker draws: the person's saved look, plus their half of the sofa while they sit together. */
+export type StudioLook = StudioConfig & { sofa: SofaSide | null };
+
 export function isStudioActive(c: StudioConfig): boolean {
   return c.background.kind !== "none" || c.effect !== "none" || c.face !== "none";
 }
 
 /** What the worker needs to compute (so idle features cost nothing). */
-export function studioNeeds(c: StudioConfig) {
-  return { segmentation: c.background.kind !== "none", landmarks: c.face !== "none", effect: EFFECT_INDEX[c.effect] };
+export function studioNeeds(c: StudioLook) {
+  return {
+    segmentation: c.sofa !== null || c.background.kind !== "none",
+    landmarks: c.face !== "none",
+    effect: EFFECT_INDEX[c.effect],
+  };
 }
 
 // ── Messages between the processor (main thread) and the worker ──────────────
@@ -78,18 +107,21 @@ export type WorkerIn =
       type: "init";
       readable: ReadableStream<VideoFrame>;
       writable: WritableStream<VideoFrame>;
-      config: StudioConfig;
+      config: StudioLook;
       sprites: Record<string, ImageBitmap>;
       backgrounds: Record<string, ImageBitmap>;
       wasmBase: string;
       models: { segmenter: string; face: string };
     }
-  | { type: "config"; config: StudioConfig }
+  | { type: "config"; config: StudioLook }
+  | { type: "sofa"; bitmap: ImageBitmap }
   | { type: "custom-background"; bitmap: ImageBitmap | null }
   | { type: "stop" };
 
 export type WorkerOut =
   | { type: "ready" }
+  /** The published picture now shows (or stopped showing) them cut out on the sofa. */
+  | { type: "seated"; seated: boolean }
   | {
       type: "stats";
       fps: number;

@@ -4,18 +4,20 @@
  * worker (see scripts/prepare-studio.mjs). Nothing here touches the main thread.
  */
 import { FaceLandmarker, FilesetResolver, ImageSegmenter } from "@mediapipe/tasks-vision";
-import { QUALITY_LEVELS, studioNeeds, TARGET_FRAME_MS, type StudioConfig, type WorkerIn, type WorkerOut } from "@/shared/studio";
+import { QUALITY_LEVELS, studioNeeds, TARGET_FRAME_MS, type StudioLook, type WorkerIn, type WorkerOut } from "@/shared/studio";
 import { drawFaceFilter, poseFrom, smoothPose, type FacePose } from "./face-overlay";
 import { Renderer } from "./renderer";
 
 declare const self: DedicatedWorkerGlobalScope;
 const post = (m: WorkerOut) => self.postMessage(m);
 
-let config: StudioConfig;
+let config: StudioLook;
 let running = false;
 let sprites: Record<string, ImageBitmap> = {};
 let backgrounds: Record<string, ImageBitmap> = {};
 let customBg: ImageBitmap | null = null;
+let sofaBg: ImageBitmap | null = null;
+let seated = false;
 let wasmBase = "";
 let models = { segmenter: "", face: "" };
 
@@ -201,32 +203,49 @@ function processFrame(frame: VideoFrame): VideoFrame {
 
   glCanvas ??= new OffscreenCanvas(w, h);
   renderer ??= new Renderer(glCanvas);
-  const bgKey = config.background.kind === "image" ? config.background.id : "";
+  const onSofa = config.sofa !== null && sofaBg !== null;
+  const bgKey = onSofa ? "sofa" : config.background.kind === "image" ? config.background.id : "";
   if (bgKey && bgKey !== appliedBg) {
-    renderer.setBackground(bgKey === "custom" ? customBg : (backgrounds[bgKey] ?? null));
+    renderer.setBackground(bgKey === "sofa" ? sofaBg : bgKey === "custom" ? customBg : (backgrounds[bgKey] ?? null));
     appliedBg = bgKey;
   }
   const haveMask = mask !== null && (needs.segmentation ? !!segmenter : false);
   const mode = !haveMask
     ? 0
-    : config.background.kind === "blur"
-      ? 1
-      : config.background.kind === "image" && (bgKey !== "custom" || customBg)
-        ? 2
-        : 0;
+    : onSofa
+      ? 2
+      : config.background.kind === "blur"
+        ? 1
+        : config.background.kind === "image" && (bgKey !== "custom" || customBg)
+          ? 2
+          : 0;
   const time = performance.now() / 1000;
+  const nowSeated = onSofa && mode === 2;
+  if (nowSeated !== seated) {
+    seated = nowSeated;
+    post({ type: "seated", seated });
+  }
   renderer.render(frame, {
     mode,
     blurStrength: config.background.kind === "blur" ? config.background.strength : 0,
     effect: needs.effect,
     time,
+    sofa: seated,
+    flip: seated,
   });
 
   let source: OffscreenCanvas = glCanvas;
   if (config.face !== "none" && pose) {
     [outCanvas, outCtx] = canvas2d(w, h, outCanvas);
     outCtx.drawImage(glCanvas, 0, 0);
-    drawFaceFilter(outCtx, config.face, pose, sprites, time);
+    outCtx.save();
+    if (seated) {
+      // The person was mirrored on the sofa, so what they wear is too.
+      outCtx.translate(w, 0);
+      outCtx.scale(-1, 1);
+    }
+    drawFaceFilter(outCtx, config.face, pose, sprites, time, { w, h, sofa: seated ? config.sofa : null });
+    outCtx.restore();
     source = outCanvas;
   }
   return new VideoFrame(source, { timestamp: frame.timestamp, alpha: "discard" });
@@ -299,6 +318,11 @@ self.onmessage = (e: MessageEvent<WorkerIn>) => {
       config = msg.config;
       warmup = Math.max(warmup, 15);
       if (config.face === "none") pose = null;
+      return;
+    case "sofa":
+      sofaBg?.close();
+      sofaBg = msg.bitmap;
+      if (appliedBg === "sofa") appliedBg = "";
       return;
     case "custom-background":
       customBg?.close();

@@ -1,7 +1,7 @@
 "use client";
 
 import { haptic } from "@/lib/haptics";
-import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
 import {
   isTrackReference,
   RoomAudioRenderer,
@@ -44,6 +44,7 @@ import { CONTROLLABLE_TRACK_NAME } from "@/shared/control";
 import { PerfBadge, StudioPanel } from "@/features/studio/components/studio-panel";
 import { useStudioTrack } from "@/features/studio/use-studio-track";
 import { isStudioActive } from "@/shared/studio";
+import { sofaSideOf, useSofa } from "../fun/use-sofa";
 import { CallFunOverlay, useCallFun } from "../fun/call-fun";
 import { DrawTogetherOverlay, useDrawTogether } from "../fun/draw-together";
 import { beginCallSummary } from "../call-summary";
@@ -267,10 +268,18 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
   const cameraVideo = cameraTrack?.track as LocalVideoTrack | undefined;
   const hangout = useHangout();
   const hangingOut = hangout.mode !== "normal";
-  const studio = useStudioTrack(FEATURES.studio ? cameraVideo : undefined, hangingOut);
   const room = useRoomContext();
   const [studioOpen, setStudioOpen] = useState(false);
   const remotes = useRemoteParticipants();
+  const [seated, setSeated] = useState(false);
+  const sofa = useSofa(remotes[0], seated);
+  const side = sofaSideOf(localParticipant.identity, remotes[0]?.identity);
+  const studio = useStudioTrack(
+    FEATURES.studio ? cameraVideo : undefined,
+    hangingOut,
+    useMemo(() => (sofa.on ? { side, sky: sofa.sky } : null), [sofa.on, side, sofa.sky]),
+  );
+  if (seated !== (studio.seated && isCameraEnabled)) setSeated(studio.seated && isCameraEnabled);
   const { canPlayAudio, startAudio } = useAudioPlayback();
   const [modKey] = useState<"Meta" | "Control">(() => (navigator.userAgent.includes("Mac") ? "Meta" : "Control"));
   const partnerLeft = usePartnerLeft();
@@ -607,6 +616,14 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
           waiting={<WaitingTile partnerName={partnerName} left={partnerLeft && !remote} />}
           pin={pin}
           onPin={setPin}
+          sofa={
+            sofa.on
+              ? {
+                  me: { side, seated, sky: sofa.sky },
+                  them: { side: side === "left" ? "right" : "left", seated: sofa.theirs.seated, sky: sofa.theirs.sky },
+                }
+              : null
+          }
           content={stageContent}
         />
       </main>
@@ -646,6 +663,11 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
           onFlipCamera={isCameraEnabled ? () => void flipCamera() : undefined}
           onReact={fun.react}
           onPhotoBooth={fun.canBooth ? fun.startBooth : undefined}
+          onSofa={() => {
+            if (!sofa.on) setPin(null);
+            sofa.toggle();
+          }}
+          onSofaNow={sofa.on}
           onDraw={draw.open ? draw.close : draw.start}
           drawing={draw.open}
           chat={chat ? { open: dock.open, unread: chat.unread, onToggle: () => setDockOpen(!dock.open) } : undefined}
@@ -680,7 +702,9 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
           onWake={wake}
         />
       )}
-      {FEATURES.studio && <StudioPanel open={studioOpen} onOpenChange={setStudioOpen} track={cameraVideo} stats={studio.stats} />}
+      {FEATURES.studio && (
+        <StudioPanel open={studioOpen} onOpenChange={setStudioOpen} track={cameraVideo} stats={studio.stats} seated={seated} />
+      )}
       <PerfBadge stats={studio.stats} className="fixed top-16 left-4 z-50" />
     </>
   );

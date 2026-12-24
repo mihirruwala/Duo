@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { TrackReferenceOrPlaceholder } from "@livekit/components-react";
 import { cn } from "@/lib/utils";
-import { ParticipantTile } from "./participant-tile";
+import { ParticipantTile, type SofaSeat } from "./participant-tile";
 
 const NARROW = "(max-width: 767px)";
 /** Phones: side-by-side tiles leave both people tiny, so the default becomes "them big, me floating". */
@@ -75,6 +75,7 @@ export function CallStage({
   content,
   pin,
   onPin,
+  sofa = null,
 }: {
   localCam: TrackReferenceOrPlaceholder | undefined;
   remoteCam: TrackReferenceOrPlaceholder | undefined;
@@ -83,14 +84,20 @@ export function CallStage({
   content: StageContent | null;
   pin: CallPin;
   onPin: (pin: CallPin) => void;
+  /** Sitting together: the two cameras join into one picture. */
+  sofa?: { me: SofaSeat; them: SofaSeat } | null;
 }) {
   // A pin on someone who isn't here (yet) falls back to automatic, without forgetting the choice.
   const narrow = useNarrow();
   const effective: CallPin = pin === "them" && !remoteCam ? null : pin === "me" && !localCam ? null : pin;
-  const main: "content" | "them" | "me" | null = effective ?? (content ? "content" : narrow && remoteCam ? "them" : null);
-  const layout = content ? "side" : main ? "solo" : "duo";
+  const main: "content" | "them" | "me" | null =
+    effective ?? (content ? "content" : narrow && remoteCam && !sofa ? "them" : null);
+  const layout = content ? "side" : main ? "solo" : sofa && remoteCam ? "sofa" : "duo";
+  const together = layout === "sofa" ? sofa : null;
 
   const slots: Record<"content" | "them" | "me", Slot> = (() => {
+    if (together)
+      return { content: "main", me: together.me.side === "left" ? "a" : "b", them: together.them.side === "left" ? "a" : "b" };
     if (layout === "duo") return { content: "main", me: "a", them: "b" };
     if (layout === "solo")
       return main === "them" ? { content: "main", them: "main", me: "float" } : { content: "main", me: "main", them: "float" };
@@ -102,15 +109,20 @@ export function CallStage({
   const area = (s: Slot): React.CSSProperties => (s === "float" ? {} : { gridArea: s });
   const tileClass = (s: Slot) =>
     cn(
-      s === "a" || s === "b"
-        ? "aspect-video max-h-full w-full self-center max-sm:mx-auto max-sm:w-[calc(100%-2rem)]"
-        : s === "main"
-          ? // Phones: edge to edge, like FaceTime.
-            "h-full min-h-0 w-full max-sm:rounded-none max-sm:ring-0"
-          : s === "float"
-            ? // Phones: top-right, under the floating header. Larger screens: bottom-right.
-              "absolute top-[calc(env(safe-area-inset-top)+3.75rem)] right-3 z-10 aspect-[3/4] w-28 rounded-2xl ring-4 ring-night-2 sm:top-auto sm:right-3 sm:bottom-3 sm:aspect-video sm:w-52"
-            : "aspect-video w-full",
+      together
+        ? cn(
+            "duo-sofa-half",
+            s === "a" ? "rounded-l-[1.75rem] max-sm:rounded-l-none" : "rounded-r-[1.75rem] max-sm:rounded-r-none",
+          )
+        : s === "a" || s === "b"
+          ? "aspect-video max-h-full w-full self-center max-sm:mx-auto max-sm:w-[calc(100%-2rem)]"
+          : s === "main"
+            ? // Phones: edge to edge, like FaceTime.
+              "h-full min-h-0 w-full max-sm:rounded-none max-sm:ring-0"
+            : s === "float"
+              ? // Phones: top-right, under the floating header. Larger screens: bottom-right.
+                "absolute top-[calc(env(safe-area-inset-top)+3.75rem)] right-3 z-10 aspect-[3/4] w-28 rounded-2xl ring-4 ring-night-2 sm:top-auto sm:right-3 sm:bottom-3 sm:aspect-video sm:w-52"
+              : "aspect-video w-full",
     );
   const small = (s: Slot) => s === "t1" || s === "t2" || s === "float";
   const toggle = (who: "them" | "me") => onPin(effective === who ? null : who);
@@ -143,6 +155,7 @@ export function CallStage({
           pinned={effective === "them"}
           onTogglePin={() => toggle("them")}
           onActivate={small(slots.them) ? (e) => activate("them", e) : undefined}
+          sofa={together?.them}
         />
       ) : (
         !small(slots.them) && (
@@ -162,6 +175,8 @@ export function CallStage({
           pinned={effective === "me"}
           onTogglePin={() => toggle("me")}
           onActivate={small(slots.me) ? (e) => activate("me", e) : undefined}
+          sofa={together?.me}
+          asIs={sofa?.me.seated}
         />
       )}
     </div>
