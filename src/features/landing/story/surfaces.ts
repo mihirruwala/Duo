@@ -63,7 +63,7 @@ export function drawList(c: Ctx) {
   c.font = `700 40px ${face()}`;
   c.fillText("When we meet", 34, 90);
   c.font = `500 32px ${face()}`;
-  ["Dosas", "The ferry", "Finish season 2", "Nothing, all day"].forEach((t, i) => {
+  ["Tarama", "B99 season 6", "Long long hug", "Travel the world"].forEach((t, i) => {
     const y = 160 + i * 74;
     c.lineWidth = 4;
     c.strokeStyle = P.ink;
