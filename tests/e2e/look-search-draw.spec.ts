@@ -30,6 +30,11 @@ test("room look is shared live, and search finds and jumps to old messages", asy
 
   // Look: Hana picks Stars + Sky; Gabe's chat changes too, without a reload.
   await hana.getByTestId("room-look-button").click();
+  // Two quick picks on a slow connection: the second must not be lost.
+  await hana.route("**/rest/v1/room_looks*", async (route) => {
+    await new Promise((r) => setTimeout(r, 400));
+    await route.continue();
+  });
   await hana.getByRole("radio", { name: "Stars" }).click();
   await hana.getByRole("radio", { name: "Sky" }).click();
   await hana.keyboard.press("Escape");

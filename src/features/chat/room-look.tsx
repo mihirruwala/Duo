@@ -8,11 +8,23 @@ import { ACCENTS, DEFAULT_LOOK, WALLPAPERS, wallpaperFor, type RoomLook } from "
 import { cn } from "@/lib/utils";
 import { useChat } from "./chat-provider";
 
+/** Update first: people may change a look but not a row's room_id, which a merging upsert also writes. */
+async function saveLook(roomId: string, { wallpaper, accent }: RoomLook) {
+  const looks = () => getBrowserClient().from("room_looks");
+  const update = () => looks().update({ wallpaper, accent }).eq("room_id", roomId).select("room_id");
+  const first = await update();
+  if (first.error || first.data.length) return first.error;
+  const { error } = await looks().insert({ room_id: roomId, wallpaper, accent });
+  // The other person saved this room's first look at the same moment.
+  return error?.code === "23505" ? (await update()).error : error;
+}
+
 /** The room's look, loaded once, kept live from the room channel, and saved for both people. */
 export function useRoomLook(roomId: string) {
   const { onRoomChange, connected } = useChat();
   const [look, setLookState] = useState<RoomLook>(DEFAULT_LOOK);
   const current = useRef(look);
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     current.current = look;
   }, [look]);
@@ -47,17 +59,10 @@ export function useRoomLook(roomId: string) {
     async (next: RoomLook) => {
       const before = current.current;
       setLookState(next);
-      const looks = () => getBrowserClient().from("room_looks");
-      // Update first: people may change a look but not a row's room_id, which a merging upsert also writes.
-      const saved = await looks()
-        .update({ wallpaper: next.wallpaper, accent: next.accent })
-        .eq("room_id", roomId)
-        .select("room_id");
-      const error =
-        saved.error ??
-        (saved.data.length
-          ? null
-          : (await looks().insert({ room_id: roomId, wallpaper: next.wallpaper, accent: next.accent })).error);
+      // One save at a time, so quick picks land in the order they were made.
+      const save = saving.current.then(() => saveLook(roomId, next));
+      saving.current = save.catch(() => undefined);
+      const error = await save;
       if (error) {
         setLookState(before);
         return friendlyError(error);
