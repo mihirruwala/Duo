@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Clapperboard, PenLine, SendHorizontal, SmilePlus } from "lucide-react";
+import { Check, Clapperboard, PenLine, SendHorizontal, SmilePlus } from "lucide-react";
 import { Wordmark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
@@ -102,17 +102,15 @@ export function TryRoom() {
   const index = STEPS.findIndex((s) => s.id === step);
 
   return (
-    <div className="flex h-dvh flex-col bg-[oklch(0.13_0.02_300)]">
+    <div className="flex h-dvh flex-col bg-night text-white">
       <header className="flex items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6">
         <Link href="/" aria-label="DUO home">
           <Wordmark size="sm" />
         </Link>
-        <p className="hidden items-center gap-2 rounded-full border border-white/10 bg-black/20 px-3 py-1 font-mono text-[11px] tracking-widest text-cream/60 uppercase sm:flex">
-          <span className="size-1.5 rounded-full bg-sun" /> Pretend room · nothing is sent
-        </p>
+        <p className="hidden text-mist sm:block">A practice room. Sam is scripted and nothing is sent.</p>
         <Link
           href="/sign-up?next=/home"
-          className="rounded-full bg-cream px-3.5 py-1.5 text-sm font-semibold text-ink-0 hover:bg-white"
+          className="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-semibold text-night hover:bg-day"
         >
           Make a real room
         </Link>
@@ -120,27 +118,18 @@ export function TryRoom() {
 
       <div className="grid min-h-0 flex-1 gap-3 px-3 pb-3 sm:px-6 sm:pb-6 lg:grid-cols-[1fr_380px]">
         {/* The call */}
-        <section
-          className="relative min-h-[42dvh] overflow-hidden rounded-[2rem] border border-white/10"
-          aria-label="Call with Sam"
-        >
+        <section className="relative min-h-[42dvh] overflow-hidden rounded-[1.5rem]" aria-label="Call with Sam">
           {watching ? (
             <FakeFilm />
           ) : (
-            <div className="absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_40%,oklch(0.42_0.1_292),oklch(0.18_0.04_300))]">
-              <div className="absolute top-1/2 left-1/2 grid size-32 -translate-x-1/2 -translate-y-1/2 animate-[duo-float_6s_ease-in-out_infinite] place-items-center rounded-full bg-violet font-display text-6xl font-extrabold text-ink-0 shadow-[0_0_80px_oklch(0.72_0.15_292/60%)]">
-                S
-              </div>
-            </div>
+            <div className="absolute inset-0 bg-[url(/story/toronto.webp)] bg-cover bg-[position:20%_50%]" />
           )}
           <span className="absolute bottom-4 left-4 rounded-full bg-black/45 px-3 py-1 text-sm font-semibold backdrop-blur">
             Sam
           </span>
-          <div className="absolute top-4 right-4 grid size-24 place-items-center rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_40%,oklch(0.45_0.12_30),oklch(0.2_0.04_300))] shadow-xl sm:size-32">
-            <span className="grid size-12 place-items-center rounded-full bg-coral font-display text-2xl font-extrabold text-ink-0">
-              Y
-            </span>
-            <span className="absolute bottom-1.5 left-2 text-[11px] font-semibold text-cream/80">You</span>
+          <div className="absolute top-18 right-4 size-24 sm:top-4 overflow-hidden rounded-2xl outline-3 outline-white/90 sm:size-32">
+            <div className="size-full bg-[url(/story/mumbai.webp)] bg-cover" />
+            <span className="absolute bottom-1.5 left-2.5 text-sm font-semibold text-white">You</span>
           </div>
 
           {drawing && (
@@ -189,11 +178,8 @@ export function TryRoom() {
         </section>
 
         {/* Chat */}
-        <section
-          className="flex min-h-0 flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-ink-1/70"
-          aria-label="Chat with Sam"
-        >
-          <div className="border-b border-white/10 px-5 py-3">
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-[1.5rem] bg-night-2" aria-label="Chat with Sam">
+          <div className="px-5 pt-4 pb-2">
             <p className="font-bold">Sam</p>
             <p className="text-xs text-mint">{typing ? "typing…" : "In the room"}</p>
           </div>
@@ -213,11 +199,13 @@ export function TryRoom() {
                     onClick={() => void heart(m.id)}
                     className={cn(
                       "rounded-2xl px-3.5 py-2 text-left text-[15px] leading-snug",
-                      m.from === "you" ? "rounded-br-md bg-coral/20 text-cream" : "rounded-bl-md bg-ink-3 hover:bg-ink-4",
+                      m.from === "you"
+                        ? "rounded-br-md bg-mumbai text-night"
+                        : "rounded-bl-md bg-toronto text-night hover:bg-[#c3b2ff]",
                       m.from === "sam" &&
                         step === "heart" &&
                         m.id === msgs.filter((x) => x.from === "sam").at(-1)?.id &&
-                        "ring-2 ring-coral/70",
+                        "ring-3 ring-white",
                     )}
                     aria-label={m.from === "sam" ? `${m.text}. React with a heart` : undefined}
                   >
@@ -248,7 +236,7 @@ export function TryRoom() {
               e.preventDefault();
               void send();
             }}
-            className="flex items-center gap-2 border-t border-white/10 p-3"
+            className="flex items-center gap-2 p-3"
           >
             <input
               value={draft}
@@ -256,7 +244,7 @@ export function TryRoom() {
               placeholder={step === "hi" ? "Say hi to Sam" : "Message Sam"}
               aria-label="Message Sam"
               maxLength={200}
-              className="h-11 min-w-0 flex-1 rounded-2xl bg-ink-2 px-4 text-base outline-none placeholder:text-cream/40 focus:ring-2 focus:ring-coral/60"
+              className="h-11 min-w-0 flex-1 rounded-2xl bg-night-3 px-4 text-base outline-none placeholder:text-mist focus:ring-2 focus:ring-coral/60"
             />
             <button
               type="submit"
@@ -275,22 +263,19 @@ export function TryRoom() {
         role="status"
       >
         {step === "done" ? (
-          <div className="pointer-events-auto flex max-w-md animate-[duo-fade-up_.5s_ease-out_both] flex-col gap-3 rounded-3xl border border-white/10 bg-ink-2/95 p-5 shadow-2xl backdrop-blur">
+          <div className="pointer-events-auto flex max-w-md animate-[duo-fade-up_.5s_ease-out_both] flex-col gap-3 rounded-3xl bg-night p-6 shadow-2xl">
             <p className="font-display text-2xl font-extrabold">That&apos;s DUO.</p>
             <p className="text-cream/70">
               The real thing is the same, with your person on the other side: encrypted calls, a chat that keeps everything, and a
               room only you two can open.
             </p>
-            <Link
-              href="/sign-up?next=/home"
-              className="flex w-fit items-center gap-2 rounded-full bg-duo-gradient px-5 py-2.5 font-semibold text-ink-0"
-            >
-              Make your room <ArrowRight className="size-4" />
+            <Link href="/sign-up?next=/home" className="duo-btn w-fit">
+              Make your room
             </Link>
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-full border border-white/10 bg-ink-2/90 py-2 pr-4 pl-2 shadow-xl backdrop-blur">
-            <span className="grid size-7 place-items-center rounded-full bg-duo-gradient font-mono text-xs font-bold text-ink-0">
+          <div className="flex items-center gap-3 rounded-full bg-night py-2 pr-4 pl-2 shadow-xl backdrop-blur">
+            <span className="grid h-7 w-9 place-items-center rounded-full bg-mumbai text-xs font-bold text-night">
               {index + 1}/4
             </span>
             <span className="text-sm font-semibold">{STEPS[index]?.label}</span>

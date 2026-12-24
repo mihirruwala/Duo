@@ -8,8 +8,10 @@ test("landing page renders under the strict CSP without errors", async ({ page, 
   expect(csp).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
   expect(csp).toContain("frame-ancestors 'none'");
 
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("A private space");
-  await expect(page.getByRole("link", { name: /Start a call/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("It used to take two cans and a string");
+  const start = page.getByRole("link", { name: /Make your room/ }).first();
+  await expect(start).toBeVisible();
+  await expect(start).toHaveAttribute("href", /\/sign-up\?next=%2Fhome|\/sign-up\?next=\/home|\/home/);
   await expect(page.getByLabel("Invite code or link")).toBeVisible();
 
   // Hydration happened (client JS executed under the nonce): the join form validates.
@@ -18,6 +20,52 @@ test("landing page renders under the strict CSP without errors", async ({ page, 
   await expect(page.locator("#invite-code-error")).toContainText("doesn't look like a DUO invite");
 
   expect(problems()).toEqual([]);
+});
+
+test("landing clocks and the shared-hours tool use real time zones", async ({ page }) => {
+  // Fix the browser clock: 28 Nov 2026 02:00 UTC = 7:30 am Sat in Mumbai, 9:00 pm Fri in Toronto (EST).
+  await page.clock.setFixedTime(new Date("2026-11-28T02:00:00Z"));
+  await page.goto("/");
+  await expect(page.getByTestId("story")).toContainText("Mumbai right now7:30 am");
+  await expect(page.getByTestId("story")).toContainText("Toronto right now9:00 pm");
+
+  const time = page.locator("section", { has: page.locator("#hours") });
+  await time.getByRole("slider").scrollIntoViewIfNeeded();
+  await expect(time).toContainText("Mumbai is 10 h 30 m ahead");
+  await expect(time).toContainText("10 h awake together");
+  await expect(time).toContainText("5:30 pm to midnight in Mumbai");
+  await expect(time).toContainText("You're both likely awake");
+
+  // The calendar: by keyboard to 1 July 2027. Noon in Mumbai is then 2:30 am in Toronto (EDT).
+  await time.getByRole("button", { name: "Sat 28 Nov" }).click();
+  await expect(time.getByRole("button", { name: /^Saturday,? 28 November 2026/ })).toBeFocused();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("PageDown");
+  await expect(time.getByRole("button", { name: /^Wednesday,? 28 July 2027/ })).toBeFocused();
+  await time.getByRole("button", { name: /^Thursday,? 1 July 2027/ }).click();
+  await expect(time.getByRole("group", { name: "Choose a day" })).toBeHidden();
+  await time.getByRole("slider").fill("720");
+  await expect(time).toContainText("9 h 30 m ahead");
+  await expect(time).toContainText("2:30 am");
+  await expect(time).toContainText("Toronto is probably asleep");
+  // Arrow keys move the time a quarter of an hour.
+  await time.getByRole("slider").press("ArrowRight");
+  await expect(time).toContainText("12:15 pm");
+  await time.getByRole("slider").press("ArrowLeft");
+  // Switch the lead city: the moment is kept.
+  await time.getByText("Toronto", { exact: true }).first().click();
+  await expect(time.getByRole("slider", { name: "Time in Toronto" })).toHaveValue("150");
+  await expect(time).toContainText("12:00 pm");
+});
+
+test("landing demos work: film, messages", async ({ page }) => {
+  await page.goto("/");
+  const film = page.getByRole("slider", { name: "Position in the film" });
+  await film.fill("65");
+  await expect(film).toHaveAttribute("aria-valuetext", "1:05");
+  await page.getByRole("button", { name: "Play for both" }).click();
+  await expect(page.getByRole("button", { name: "Pause for both" })).toBeVisible();
+  await page.getByRole("button", { name: "Love this message" }).click();
+  await expect(page.getByRole("button", { name: "Love this message" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("protected pages redirect anonymous visitors to sign-in", async ({ page }) => {

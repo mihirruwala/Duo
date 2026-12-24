@@ -130,7 +130,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
         </p>
       )}
 
-      <Button type="submit" size="lg" variant="brand" disabled={pending}>
+      <Button type="submit" size="lg" className="shadow-none" disabled={pending}>
         {pending && <Loader2 className="animate-spin" />}
         {mode === "sign-in" ? "Sign in" : "Create account"}
       </Button>

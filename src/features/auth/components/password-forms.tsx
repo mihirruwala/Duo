@@ -83,7 +83,7 @@ export function ForgotPasswordForm({ linkExpired }: { linkExpired?: boolean }) {
         />
       </div>
       {error && <Alert>{error}</Alert>}
-      <Button type="submit" size="lg" variant="brand" disabled={pending}>
+      <Button type="submit" size="lg" className="shadow-none" disabled={pending}>
         {pending && <Loader2 className="animate-spin" />} Send reset link
       </Button>
       <p className="text-center text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
       </p>
       <NewPasswordFields idPrefix="reset" />
       {error && <Alert>{error}</Alert>}
-      <Button type="submit" size="lg" variant="brand" disabled={pending}>
+      <Button type="submit" size="lg" className="shadow-none" disabled={pending}>
         {pending && <Loader2 className="animate-spin" />} Save new password
       </Button>
     </form>
