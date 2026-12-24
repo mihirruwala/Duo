@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DoorOpen, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
+import { RoomStill } from "@/components/duo/room-still";
 import { Button } from "@/components/ui/button";
 import { ChatProvider, useMaybeChat, type Person } from "@/features/chat/chat-provider";
 import { usePresenceAlerts } from "@/features/presence/use-presence-alerts";
@@ -230,47 +231,43 @@ function CallEnded({ reason, onRejoin }: { reason: LeaveReason; onRejoin: () => 
   // Read once when the screen appears: the call is over, so the numbers don't change.
   const [summary] = useState(() => (reason.kind === "left" ? callSummaryLine() : null));
   const copy = {
-    left: { emoji: "👋", title: "You left the call", body: "Your camera and microphone are off." },
+    left: { title: "You left the call", body: "Your camera and microphone are off." },
     duplicate: {
-      emoji: "🪟",
       title: "You joined from another tab",
       body: "This tab was disconnected so you don't echo yourself.",
     },
-    removed: { emoji: "🚪", title: "The call ended", body: "The room was closed or you no longer have access." },
-    failed: { emoji: "📡", title: "Disconnected", body: reason.kind === "failed" ? reason.message : "" },
+    removed: { title: "The call ended", body: "The room was closed or you no longer have access." },
+    failed: { title: "Disconnected", body: reason.kind === "failed" ? reason.message : "" },
   }[reason.kind];
 
   return (
     <div
-      className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8 px-5 py-10 sm:px-8"
       data-testid="call-ended"
     >
-      <div className="text-5xl" aria-hidden>
-        {copy.emoji}
-      </div>
-      <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em]" role="status">
-        {copy.title}
-      </h1>
-      <p className="text-muted-foreground">{copy.body}</p>
-      {summary && (
-        <p
-          className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 font-mono text-xs tracking-wide text-cream/85 motion-safe:animate-[duo-fade-up_.5s_.15s_ease-out_both]"
-          data-testid="call-summary"
-        >
-          {summary}
-        </p>
-      )}
-      <div className="flex flex-wrap justify-center gap-2">
-        {reason.kind !== "removed" && (
-          <Button size="lg" variant="brand" onClick={onRejoin}>
-            <RotateCcw /> Rejoin
+      <RoomStill state="near" sizes="(min-width: 64rem) 60rem, 100vw" className="h-auto w-full" />
+      <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="app-title" role="status">
+            {copy.title}
+          </h1>
+          <p className="mt-3 text-lg text-muted-foreground">{copy.body}</p>
+          {summary && (
+            <p className="mt-2 text-lg font-semibold text-butter" data-testid="call-summary">
+              {summary}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {reason.kind !== "removed" && (
+            <Button size="lg" variant="brand" onClick={onRejoin}>
+              <RotateCcw /> Rejoin
+            </Button>
+          )}
+          <Button size="lg" variant="outline" asChild>
+            <Link href="/home">Back to rooms</Link>
           </Button>
-        )}
-        <Button size="lg" variant="outline" asChild>
-          <Link href="/home">
-            <DoorOpen /> Back to rooms
-          </Link>
-        </Button>
+        </div>
       </div>
     </div>
   );

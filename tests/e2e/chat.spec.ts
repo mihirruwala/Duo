@@ -76,7 +76,7 @@ test("chat: realtime, replies, reactions, edits, receipts, media, Moments, persi
   await host.getByTestId("composer").fill("yes ");
   await host.getByRole("button", { name: "Emoji", exact: true }).click();
   await host.getByLabel("Search emoji").fill("sparkles");
-  await host.getByRole("gridcell", { name: "sparkles", exact: true }).click();
+  await host.getByRole("gridcell", { name: /^sparkles$/i }).click();
   await host.keyboard.press("Escape");
   await expect(host.getByTestId("composer")).toHaveValue("yes ✨");
   await expect(host.getByTestId("composer")).toBeFocused();
@@ -135,7 +135,7 @@ test("chat: realtime, replies, reactions, edits, receipts, media, Moments, persi
   // Save: on desktop it's a download of the original bytes, under the original name.
   const [saved] = await Promise.all([
     guest.waitForEvent("download"),
-    guest.getByRole("button", { name: "Save photo" }).click(),
+    guest.getByTestId("image-viewer").getByRole("button", { name: "Save photo" }).click(),
   ]);
   expect(saved.suggestedFilename()).toBe("sunset.png");
   expect((await readFile(await saved.path())).equals(png)).toBe(true);
@@ -203,7 +203,7 @@ test("chat: realtime, replies, reactions, edits, receipts, media, Moments, persi
   await guest.reload();
   await openChat(guest);
   await expect(msg(guest, "hello gabe (edited)").getByTestId("edited")).toBeVisible();
-  await expect(msg(guest, "hi hana!").getByTestId("reply-quote")).toContainText("hello gabe");
+  await expect(msg(guest, "hi hana!").first().getByTestId("reply-quote")).toContainText("hello gabe");
   await expect(msg(guest, "hello gabe (edited)").getByTestId("reaction-chip").filter({ hasText: "❤️" })).toContainText("2");
   await expect(guest.getByText("This message was deleted")).toBeVisible();
   await expect(guest.getByRole("img", { name: "Sleepy moon" })).toBeVisible();

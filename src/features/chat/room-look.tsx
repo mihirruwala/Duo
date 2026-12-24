@@ -47,9 +47,17 @@ export function useRoomLook(roomId: string) {
     async (next: RoomLook) => {
       const before = current.current;
       setLookState(next);
-      const { error } = await getBrowserClient()
-        .from("room_looks")
-        .upsert({ room_id: roomId, wallpaper: next.wallpaper, accent: next.accent }, { onConflict: "room_id" });
+      const looks = () => getBrowserClient().from("room_looks");
+      // Update first: people may change a look but not a row's room_id, which a merging upsert also writes.
+      const saved = await looks()
+        .update({ wallpaper: next.wallpaper, accent: next.accent })
+        .eq("room_id", roomId)
+        .select("room_id");
+      const error =
+        saved.error ??
+        (saved.data.length
+          ? null
+          : (await looks().insert({ room_id: roomId, wallpaper: next.wallpaper, accent: next.accent })).error);
       if (error) {
         setLookState(before);
         return friendlyError(error);
@@ -67,7 +75,7 @@ export function RoomLookPicker({ look, onChange }: { look: RoomLook; onChange: (
   return (
     <div className="flex flex-col gap-4" data-testid="room-look-picker">
       <div>
-        <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Wallpaper</p>
+        <p className="mb-2 font-semibold">Wallpaper</p>
         <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Wallpaper">
           {WALLPAPERS.map((w) => {
             const on = wallpaperFor(look.wallpaper).id === w.id;
@@ -82,12 +90,12 @@ export function RoomLookPicker({ look, onChange }: { look: RoomLook; onChange: (
               >
                 <span
                   className={cn(
-                    "relative h-14 w-full rounded-xl border-2 bg-ink-1",
-                    on ? "border-coral" : "border-border hover:border-ink-4",
+                    "relative h-14 w-full rounded-xl border-2 bg-night-2",
+                    on ? "border-inkwell" : "border-transparent hover:border-ink-4",
                   )}
                   style={{ backgroundImage: w.image, backgroundSize: w.size ?? "cover" }}
                 >
-                  {on && <Check className="absolute right-1 bottom-1 size-3.5 text-coral" aria-hidden />}
+                  {on && <Check className="absolute right-1 bottom-1 size-4 text-butter" aria-hidden />}
                 </span>
                 <span className={on ? "font-semibold text-foreground" : "text-muted-foreground"}>{w.label}</span>
               </button>
@@ -96,7 +104,7 @@ export function RoomLookPicker({ look, onChange }: { look: RoomLook; onChange: (
         </div>
       </div>
       <div>
-        <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Accent</p>
+        <p className="mb-2 font-semibold">Accent</p>
         <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Accent colour">
           {ACCENTS.map((a) => {
             const on = (look.accent || "coral") === a.id;
@@ -110,12 +118,12 @@ export function RoomLookPicker({ look, onChange }: { look: RoomLook; onChange: (
                 title={a.label}
                 onClick={() => onChange({ ...look, accent: a.id })}
                 className={cn(
-                  "grid size-9 place-items-center rounded-full ring-offset-2 ring-offset-popover transition-transform hover:scale-110",
+                  "grid size-9 place-items-center rounded-full ring-offset-2 ring-offset-popover transition-transform active:scale-95",
                   on && "ring-2 ring-foreground",
                 )}
                 style={{ background: a.main }}
               >
-                {on && <Check className="size-4 text-ink-0" aria-hidden />}
+                {on && <Check className="size-4 text-inkwell" aria-hidden />}
               </button>
             );
           })}

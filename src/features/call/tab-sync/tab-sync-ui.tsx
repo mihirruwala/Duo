@@ -18,7 +18,7 @@ export function TabSyncBanner({ sync, onStart }: { sync: TabSync; onStart: () =>
     <div
       role="status"
       data-testid="tab-sync-banner"
-      className="mx-4 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-mint/30 bg-mint/10 px-4 py-2 text-sm sm:mx-6"
+      className="mx-4 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-night-3 px-4 py-2 text-sm sm:mx-6"
     >
       <Tv className="size-4 shrink-0 text-mint" aria-hidden />
       <span className="min-w-0 flex-1">
@@ -89,11 +89,11 @@ export function TabSyncDialog({ sync }: { sync: TabSync }) {
   const ready = sync.extension === "connected" && !sync.needsUpdate;
   return (
     <Dialog open={sync.picking} onOpenChange={(o) => !o && sync.cancelPick()}>
-      <DialogContent className="z-[65] rounded-[1.75rem] sm:max-w-md" data-testid="tab-sync-dialog">
+      <DialogContent className="z-[65] sm:max-w-md" data-testid="tab-sync-dialog">
         {ready ? (
           <>
             <DialogHeader>
-              <DialogTitle className="text-2xl">Sync a show</DialogTitle>
+              <DialogTitle>Sync a show</DialogTitle>
               <DialogDescription>
                 Netflix, Disney+, Prime Video or any site with a video. You each watch on your own account, in your own tab, and
                 DUO keeps play, pause and skipping in step.
@@ -119,7 +119,7 @@ export function TabSyncDialog({ sync }: { sync: TabSync }) {
         ) : sync.needsUpdate ? (
           <>
             <DialogHeader>
-              <DialogTitle className="text-2xl">Update DUO Control</DialogTitle>
+              <DialogTitle>Update DUO Control</DialogTitle>
               <DialogDescription>Syncing a show needs DUO Control 1.1 or newer.</DialogDescription>
             </DialogHeader>
             <ol className="flex flex-col gap-3 text-sm">
@@ -141,7 +141,7 @@ export function TabSyncDialog({ sync }: { sync: TabSync }) {
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-2xl">Get DUO Control</DialogTitle>
+              <DialogTitle>Get DUO Control</DialogTitle>
               <DialogDescription>
                 Syncing a show on any site needs the small DUO extension in Chrome, on both computers.
               </DialogDescription>

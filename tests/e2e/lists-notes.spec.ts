@@ -6,6 +6,7 @@ test.skip(!hasBackend, "Supabase env required");
 
 async function openDock(p: Page, tab?: "Lists") {
   const launcher = p.getByTestId("chat-launcher");
+  await expect(launcher.or(p.getByTestId("chat-panel"))).toBeVisible();
   if (await launcher.isVisible()) await launcher.click();
   await expect(p.getByTestId("chat-panel")).toBeVisible();
   if (tab) await p.getByRole("tab", { name: tab }).click();

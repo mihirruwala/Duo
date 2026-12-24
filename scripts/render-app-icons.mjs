@@ -15,7 +15,7 @@ const svg = readFileSync(join(root, "src/app/icon.svg"), "utf8");
 // The two-circle mark without its rounded background, for full-bleed icons.
 const mark = svg.replace(/<rect width="48" height="48"[^>]*\/>/, "").replace('viewBox="0 0 48 48"', 'viewBox="0 8 48 32"');
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ deviceScaleFactor: 1 });
 async function render(size, html, out, transparent) {
   await page.setViewportSize({ width: size, height: size });
@@ -27,7 +27,7 @@ async function render(size, html, out, transparent) {
 const standard = (size) =>
   `<div style="width:${size}px;height:${size}px">${svg.replace("<svg ", `<svg width="${size}" height="${size}" `)}</div>`;
 const fullBleed = (size, markWidth) =>
-  `<div style="width:${size}px;height:${size}px;background:#1a1420;display:flex;align-items:center;justify-content:center">${mark.replace(
+  `<div style="width:${size}px;height:${size}px;background:#4b1322;display:flex;align-items:center;justify-content:center">${mark.replace(
     "<svg ",
     `<svg width="${markWidth}" height="${(markWidth * 32) / 48}" `,
   )}</div>`;

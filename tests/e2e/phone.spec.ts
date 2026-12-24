@@ -72,7 +72,7 @@ test("phone layout: rooms list and tab bar, the room is the chat, calls start fr
 
   // Room info sheet.
   await hana.getByTestId("room-info-button").click();
-  await expect(hana.getByTestId("room-info-sheet")).toContainText("locked to you two");
+  await expect(hana.getByTestId("room-info-sheet")).toContainText("Locked to the two of you");
   await hana.getByRole("button", { name: "Close phone room" }).click();
   await expect(hana.getByTestId("room-info-sheet")).toHaveCount(0);
 

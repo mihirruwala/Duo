@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * A phone sheet: slides up from the bottom like the system ones. `full` covers the whole screen
- * (the call setup); otherwise it's a card over a dimmed backdrop that a tap outside closes.
+ * (the call setup, on wine); otherwise it's a paper card over a dimmed backdrop that a tap outside closes.
  */
 export function PhoneSheet({
   open,
@@ -33,18 +33,18 @@ export function PhoneSheet({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[55]" role="dialog" aria-modal="true" aria-label={title} data-testid={testId}>
-      {!full && <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/55" />}
+      {!full && <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink-0/70" />}
       <div
         className={cn(
-          "animate-sheet-up absolute inset-x-0 bottom-0 flex flex-col bg-ink-1",
+          "animate-sheet-up absolute inset-x-0 bottom-0 flex flex-col bg-background",
           full
             ? "top-0 pt-[env(safe-area-inset-top)]"
-            : "max-h-[88dvh] rounded-t-[1.75rem] border-t border-white/10 pb-[env(safe-area-inset-bottom)] shadow-2xl",
+            : "paper max-h-[88dvh] rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)]",
         )}
       >
         <header className="relative flex shrink-0 items-center justify-center px-4 pt-2 pb-3">
-          {!full && <span className="absolute top-2 h-1 w-10 rounded-full bg-white/20" aria-hidden />}
-          <h2 className={cn("text-[17px] font-bold", !full && "mt-3")}>{title}</h2>
+          {!full && <span className="absolute top-2 h-1 w-10 rounded-full bg-foreground/25" aria-hidden />}
+          <h2 className={cn("text-xl font-extrabold", !full && "mt-3")}>{title}</h2>
           <button
             type="button"
             onClick={onClose}

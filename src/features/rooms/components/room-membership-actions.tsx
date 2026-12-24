@@ -55,11 +55,11 @@ export function RoomMembershipActions({ roomId, slug, role }: { roomId: string; 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" className="w-fit text-muted-foreground hover:text-destructive">
+        <Button variant="ghost" className="-ml-1 w-fit text-muted-foreground hover:text-destructive">
           {isHost ? "Delete room" : "Leave room"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-[1.75rem] sm:max-w-sm">
+      <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>{isHost ? "Delete this room?" : "Leave this room?"}</DialogTitle>
           <DialogDescription>

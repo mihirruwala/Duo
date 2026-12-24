@@ -11,7 +11,7 @@ export function HangoutBanner({ onSleep, onOff }: { onSleep: () => void; onOff: 
     <div
       role="status"
       data-testid="hangout-banner"
-      className="mx-4 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-violet/30 bg-violet/10 px-4 py-2 text-sm sm:mx-6"
+      className="mx-4 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-night-3 px-4 py-2 text-sm sm:mx-6"
     >
       <Sofa className="size-4 shrink-0 text-violet" aria-hidden />
       <span className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ export function PartnerModeChip({ mode, name }: { mode: CallMode; name: string }
     <span
       data-testid="partner-mode"
       data-mode={mode}
-      className="flex items-center gap-1.5 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet"
+      className="flex items-center gap-1.5 rounded-full bg-night-3 px-2.5 py-1 text-xs font-semibold text-violet"
     >
       {mode === "sleep" ? <Moon className="size-3.5" aria-hidden /> : <Sofa className="size-3.5" aria-hidden />}
       {mode === "sleep" ? `${name} is asleep` : `${name} is hanging out`}

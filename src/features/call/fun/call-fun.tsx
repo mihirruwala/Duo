@@ -164,12 +164,11 @@ async function composeBoothPhoto(): Promise<File | null> {
   c.height = H;
   const ctx = c.getContext("2d");
   if (!ctx) return null;
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#ff8a6e");
-  g.addColorStop(0.5, "#ff9ec7");
-  g.addColorStop(1, "#a593ff");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  // Two rooms, one wall each.
+  ctx.fillStyle = "#ea5a3d";
+  ctx.fillRect(0, 0, W / 2, H);
+  ctx.fillStyle = "#9dc0e6";
+  ctx.fillRect(W / 2, 0, W / 2, H);
 
   const pw = 720;
   const ph = 760;
@@ -181,7 +180,7 @@ async function composeBoothPhoto(): Promise<File | null> {
     ctx.save();
     roundRect(ctx, s.x, 60, pw, ph, 48);
     ctx.clip();
-    ctx.fillStyle = "#1a1420";
+    ctx.fillStyle = "#2e0d17";
     ctx.fillRect(s.x, 60, pw, ph);
     const v = s.video;
     if (v && v.videoWidth) {
@@ -193,7 +192,7 @@ async function composeBoothPhoto(): Promise<File | null> {
       if (s.mirror) ctx.scale(-1, 1);
       ctx.drawImage(v, -dw / 2, -dh / 2, dw, dh);
     } else {
-      ctx.fillStyle = "#fff4e6";
+      ctx.fillStyle = "#fff6ea";
       ctx.font = "700 220px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -201,7 +200,7 @@ async function composeBoothPhoto(): Promise<File | null> {
     }
     ctx.restore();
   }
-  ctx.fillStyle = "#1a1420";
+  ctx.fillStyle = "#2e0d17";
   ctx.font = "800 64px system-ui, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -244,22 +243,20 @@ export function CallFunOverlay({ fun }: { fun: ReturnType<typeof useCallFun> }) 
             style={{ left: `${f.x}%` }}
             data-testid="floating-reaction"
           >
-            <span className="text-5xl drop-shadow-lg">{f.emoji}</span>
-            <span className="rounded-full bg-black/50 px-2 text-xs font-semibold text-white">{f.name}</span>
+            <span className="text-5xl">{f.emoji}</span>
+            <span className="rounded-full bg-night-2 px-2 text-xs font-semibold text-paper">{f.name}</span>
           </span>
         ))}
       </div>
       {fun.booth && (
-        <div className="fixed inset-0 z-[55] grid place-items-center bg-black/30" role="alert" data-testid="booth-countdown">
+        <div className="fixed inset-0 z-[55] grid place-items-center bg-night-2/50" role="alert" data-testid="booth-countdown">
           <div className="flex flex-col items-center gap-4">
-            <span className="font-display text-[9rem] leading-none font-extrabold text-cream drop-shadow-2xl tabular-nums">
-              {secs}
-            </span>
-            <span className="rounded-full bg-black/60 px-4 py-1.5 text-sm font-semibold text-white">Photo booth: smile! 📸</span>
+            <span className="font-display text-[9rem] leading-none font-extrabold text-cream tabular-nums">{secs}</span>
+            <span className="rounded-full bg-night-2 px-4 py-1.5 text-sm font-semibold text-paper">Photo booth: smile! 📸</span>
             <button
               type="button"
               onClick={fun.cancelBooth}
-              className="rounded-full bg-ink-2 px-4 py-2 text-sm font-semibold hover:bg-ink-3"
+              className="rounded-full bg-ink-3 px-4 py-2 text-sm font-semibold hover:bg-ink-3"
             >
               Cancel
             </button>

@@ -1,0 +1,126 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { createJoinedRoom, newUserPage } from "./helpers";
+
+/** Laptop-size screenshots of every main screen, for design review. Off by default: DUO_DESKTOP_AUDIT=<dir>. */
+const OUT = process.env.DUO_DESKTOP_AUDIT;
+test.skip(!OUT, "Only when reviewing the desktop layout");
+
+const shot = (p: Page, name: string) => p.screenshot({ path: `${OUT}/${name}.png` });
+
+test("desktop audit", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const hana = await newUserPage(browser, "Hana");
+  const gabe = await newUserPage(browser, "Gabe");
+  await hana.setViewportSize({ width: 1440, height: 860 });
+  await hana.goto("/home");
+  await hana.waitForTimeout(800);
+  await shot(hana, "01-home-empty");
+  await createJoinedRoom(hana, gabe, "Sunday calls");
+  await hana.goto("/home");
+  const { roomUrl } = await createJoinedRoom(hana, gabe, "Movie night");
+  await hana.goto("/home");
+  await hana.getByRole("button", { name: "New room" }).first().click();
+  await hana.waitForTimeout(400);
+  await shot(hana, "03-new-room");
+  await hana.getByLabel("Room name").fill("Trip to Goa");
+  await hana.getByRole("button", { name: "Create room" }).click();
+  await hana.waitForTimeout(1500);
+  await shot(hana, "04-invite");
+  await gabe.goto(roomUrl);
+  await hana.goto("/home");
+  await hana.waitForTimeout(2000);
+  await shot(hana, "02-home");
+
+  await hana.goto(roomUrl);
+  await hana.waitForTimeout(2500);
+  await shot(hana, "05-room");
+  await hana.getByTestId("open-studio").click();
+  await hana.waitForTimeout(800);
+  await shot(hana, "06-studio");
+  await hana.keyboard.press("Escape");
+
+  const open = async (p: Page) => {
+    if (!(await p.getByTestId("composer").isVisible())) await p.getByTestId("chat-launcher").click();
+  };
+  const say = async (p: Page, text: string) => {
+    await p.getByTestId("composer").fill(text);
+    await p.getByTestId("composer").press("Enter");
+    await p.waitForTimeout(400);
+  };
+  await open(gabe);
+  await open(hana);
+  await say(gabe, "popcorn ready? 🍿");
+  await say(gabe, "I put Big Buck Bunny on our list");
+  await say(hana, "two minutes, making tea");
+  await gabe.getByRole("button", { name: "Stickers" }).click();
+  await gabe.getByRole("button", { name: /Send sticker: Two blobs hugging/ }).click();
+  await say(hana, "ok coming");
+  await hana.waitForTimeout(800);
+  await shot(hana, "07-room-chat");
+  await gabe.getByText("two minutes, making tea").hover();
+  await gabe.waitForTimeout(300);
+  await shot(gabe, "07b-message-actions");
+  await gabe.getByRole("button", { name: "Reply" }).last().click();
+  await say(gabe, "biscuits too please");
+  await hana.getByTestId("room-look-button").click();
+  await hana.getByRole("radio", { name: "Ocean" }).click();
+  await hana.getByRole("radio", { name: "Sky" }).click();
+  await hana.waitForTimeout(500);
+  await shot(hana, "07c-look");
+  await hana.getByRole("radio", { name: "Plain" }).click();
+  await hana.getByRole("radio", { name: "Tomato" }).click();
+  await hana.keyboard.press("Escape");
+  await hana.getByRole("button", { name: "Emoji", exact: true }).click();
+  await hana.waitForTimeout(700);
+  await shot(hana, "07d-emoji");
+  await hana.keyboard.press("Escape");
+  await hana.getByRole("tab", { name: "Lists" }).click();
+  await hana.waitForTimeout(500);
+  await shot(hana, "08-lists");
+  await hana.getByRole("tab", { name: "Chat" }).click();
+
+  await hana.getByRole("button", { name: "Join call" }).click();
+  await expect(hana.getByTestId("waiting-tile")).toBeVisible({ timeout: 20_000 });
+  await hana.waitForTimeout(1500);
+  await shot(hana, "09-call-waiting");
+  await gabe.getByRole("button", { name: "Turn off camera" }).click();
+  await gabe.getByRole("button", { name: "Join call" }).click();
+  await expect(hana.getByTestId("tile-remote")).toBeVisible({ timeout: 20_000 });
+  await hana.waitForTimeout(1500);
+  await shot(hana, "10-call-chat");
+  await hana.getByTestId("chat-launcher").click();
+  await hana.waitForTimeout(500);
+  await shot(hana, "11-call");
+  await hana.getByRole("button", { name: "Share screen" }).click();
+  await hana.waitForTimeout(400);
+  await shot(hana, "12-call-share-menu");
+  await hana.keyboard.press("Escape");
+  await hana.getByRole("button", { name: "Watch together" }).click();
+  await hana.waitForTimeout(500);
+  await shot(hana, "13-watch-dialog");
+  await hana.keyboard.press("Escape");
+  await hana.getByRole("button", { name: "Hang-out mode" }).click();
+  await hana.waitForTimeout(600);
+  await shot(hana, "14-hangout");
+  await hana.getByRole("button", { name: "Draw together" }).click();
+  await hana.waitForTimeout(600);
+  await shot(hana, "15-draw");
+  await hana.getByRole("button", { name: "Stop drawing" }).click();
+  await hana.getByRole("button", { name: "Leave call" }).click();
+  await hana.waitForTimeout(800);
+  await shot(hana, "16-ended");
+
+  await hana.goto("/settings");
+  await hana.waitForTimeout(800);
+  await hana.screenshot({ path: `${OUT}/17-settings.png`, fullPage: true });
+  await hana.goto("/join");
+  await hana.waitForTimeout(800);
+  await shot(hana, "18-join");
+  await hana.goto("/privacy");
+  await hana.waitForTimeout(500);
+  await shot(hana, "19-privacy");
+  await hana.goto("/nope");
+  await hana.waitForTimeout(500);
+  await shot(hana, "20-not-found");
+});

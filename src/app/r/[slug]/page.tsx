@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { AppHeader } from "@/components/duo/app-header";
-import { Ambient } from "@/components/duo/ambient";
+import { BackToRooms } from "@/components/duo/back-link";
+import { MessagePage } from "@/components/duo/message-page";
 import { PageSlide } from "@/components/duo/page-slide";
-import { DuoAvatar } from "@/components/duo/avatar";
+import { DuoAvatar, EmptySeat } from "@/components/duo/avatar";
 import { SetupRequired } from "@/components/duo/setup-required";
 import { Button } from "@/components/ui/button";
 import { RoomExperience } from "@/features/call/components/room-experience";
@@ -32,20 +33,13 @@ export default async function RoomPage({ params }: PageProps<"/r/[slug]">) {
 
   return (
     <PageSlide>
-      <div className="relative isolate flex min-h-dvh flex-col">
-        <Ambient />
+      <div className="flex min-h-dvh flex-col bg-background xl:has-[[data-chat-panel]]:pr-[25rem]">
         {/* Phones get the room's own top bar instead (in the chat screen). */}
         <div className="max-sm:hidden">
           <AppHeader name={profile?.display_name ?? "You"} hue={profile?.avatar_hue ?? 20} />
         </div>
         <div className="mx-auto w-full max-w-6xl px-4 pb-2 max-sm:hidden sm:px-6">
-          <Link
-            href="/home"
-            transitionTypes={["nav-back"]}
-            className="inline-flex w-fit items-center gap-1.5 font-mono text-[11px] tracking-[0.3em] text-cream/55 uppercase hover:text-cream"
-          >
-            <ArrowLeft className="size-3.5" /> All rooms
-          </Link>
+          <BackToRooms />
         </div>
         <RoomExperience
           slug={room.slug}
@@ -63,31 +57,33 @@ export default async function RoomPage({ params }: PageProps<"/r/[slug]">) {
 
 function RoomDetails({ room, me, partner }: { room: RoomWithMembers; me: RoomMember; partner: RoomMember | null }) {
   return (
-    <div className="surface flex flex-col gap-5 rounded-[2rem] p-6 max-sm:border-0 max-sm:bg-transparent max-sm:p-1 max-sm:shadow-none">
-      <p className="inline-flex items-center gap-1.5 text-sm text-mint">
-        <Lock className="size-3.5" aria-hidden /> Private room · {partner ? "locked to you two" : "1 seat open"}
-      </p>
-      <ul className="flex flex-col gap-3" aria-label="People in this room" data-testid="room-members">
-        <Person member={me} label={me.role === "host" ? "You · host" : "You"} />
-        {partner ? (
-          <Person member={partner} label={partner.role === "host" ? "Host" : "Guest"} />
-        ) : (
-          <li className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full border-2 border-dashed border-ink-4 text-muted-foreground">
-              ?
-            </span>
-            <span className="text-sm text-muted-foreground">Waiting for your person</span>
-          </li>
+    <div className="grid items-start gap-5 px-1 md:grid-cols-[1.4fr_1fr] md:gap-6">
+      <div className="flex flex-col gap-4">
+        <p className="inline-flex items-center gap-2 font-semibold">
+          <Lock className="size-4 text-mint" aria-hidden /> {partner ? "Locked to the two of you" : "One seat is still open"}
+        </p>
+        <ul className="flex flex-col gap-3" aria-label="People in this room" data-testid="room-members">
+          <Person member={me} label={me.role === "host" ? "You · host" : "You"} />
+          {partner ? (
+            <Person member={partner} label={partner.role === "host" ? "Host" : "Guest"} />
+          ) : (
+            <li className="flex items-center gap-3">
+              <EmptySeat />
+              <span className="text-sm text-muted-foreground">Waiting for your person</span>
+            </li>
+          )}
+        </ul>
+        {!partner && me.role === "host" && (
+          <div className="flex flex-col gap-2 items-start rounded-2xl bg-ink-3 p-4">
+            <p className="text-sm text-muted-foreground">Lost the link? Issue a new one. The old link stops working.</p>
+            <NewInviteButton roomId={room.id} />
+          </div>
         )}
-      </ul>
-      {!partner && me.role === "host" && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-border bg-ink-1/60 p-4">
-          <p className="text-sm text-muted-foreground">Lost the link? Issue a new one. The old link stops working.</p>
-          <NewInviteButton roomId={room.id} />
-        </div>
-      )}
-      <E2eeSetting roomId={room.id} enabled={room.e2ee_enabled} isHost={me.role === "host"} />
-      <RoomMembershipActions roomId={room.id} slug={room.slug} role={me.role} />
+      </div>
+      <div className="flex flex-col gap-3">
+        <E2eeSetting roomId={room.id} enabled={room.e2ee_enabled} isHost={me.role === "host"} />
+        <RoomMembershipActions roomId={room.id} slug={room.slug} role={me.role} />
+      </div>
     </div>
   );
 }
@@ -106,17 +102,17 @@ function Person({ member, label }: { member: RoomMember; label: string }) {
 
 function RoomNotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-      <div className="text-5xl" aria-hidden>
-        🚪
-      </div>
-      <h1 className="text-3xl font-bold" data-testid="room-not-found">
-        Room not found
-      </h1>
-      <p className="text-muted-foreground">This room doesn&apos;t exist, or you don&apos;t have access to it.</p>
-      <Button asChild>
-        <Link href="/home">Back to your rooms</Link>
-      </Button>
-    </main>
+    <MessagePage
+      still="waiting"
+      title="Room not found"
+      titleTestId="room-not-found"
+      actions={
+        <Button asChild size="lg">
+          <Link href="/home">Back to your rooms</Link>
+        </Button>
+      }
+    >
+      This room doesn&apos;t exist, or you don&apos;t have access to it.
+    </MessagePage>
   );
 }

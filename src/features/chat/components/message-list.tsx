@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { RoomStill } from "@/components/duo/room-still";
 import { ArrowDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useChat } from "../chat-provider";
@@ -184,12 +185,10 @@ export function MessageList({
             </div>
           )}
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 px-6 pt-12 pb-6 text-center">
-              <span className="text-4xl" aria-hidden>
-                💬
-              </span>
-              <p className="font-bold">No messages yet</p>
-              <p className="text-sm text-muted-foreground">
+            <div className="flex flex-col gap-1 px-5 pt-6 pb-6">
+              <RoomStill state="cans" sizes="24rem" className="mb-3 aspect-[8/5] w-full rounded-3xl object-cover" />
+              <p className="font-display text-2xl leading-tight font-extrabold">No messages yet</p>
+              <p className="text-muted-foreground">
                 Say hi, drop a sticker, or share a photo. It all stays right here for next time.
               </p>
             </div>
@@ -252,7 +251,7 @@ export function MessageList({
         <button
           type="button"
           onClick={() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" })}
-          className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-coral px-3 py-1.5 text-xs font-bold text-ink-0 shadow-lg"
+          className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-lg"
         >
           <ArrowDown className="size-3.5" /> {chat.unread > 0 ? `${chat.unread} new` : "Latest"}
         </button>
@@ -265,13 +264,8 @@ function DayAndMessage({ newDay, label, children }: { newDay: boolean; label: st
   return (
     <>
       {newDay && (
-        <li
-          className="my-3 flex items-center gap-3 px-4 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase"
-          aria-hidden
-        >
-          <span className="h-px flex-1 bg-border" />
+        <li className="my-3 flex items-center justify-center px-4 text-xs font-semibold text-muted-foreground" aria-hidden>
           {label}
-          <span className="h-px flex-1 bg-border" />
         </li>
       )}
       {children}

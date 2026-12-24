@@ -3,10 +3,7 @@ import { cn } from "@/lib/utils";
 export function ComingSoon({ className }: { className?: string }) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center rounded-full border border-sun/30 bg-sun/10 px-2 py-0.5 text-[0.7rem] font-semibold tracking-wide text-sun uppercase",
-        className,
-      )}
+      className={cn("inline-flex items-center rounded-full bg-sun/15 px-2.5 py-0.5 text-xs font-semibold text-sun", className)}
     >
       Coming soon
     </span>

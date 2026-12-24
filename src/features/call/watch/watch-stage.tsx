@@ -131,12 +131,12 @@ export function WatchStage({
       data-status={typeof status === "string" ? status : "error"}
       data-player-state={playerState ?? undefined}
       className={cn(
-        "relative flex min-h-0 flex-col overflow-hidden bg-ink-0 ring-1 ring-white/8",
+        "relative flex min-h-0 flex-col overflow-hidden bg-ink-0 ",
         compact ? "aspect-video w-full rounded-2xl" : "h-full rounded-[1.75rem]",
       )}
     >
       {!compact && (
-        <div className="flex items-center gap-2 border-b border-white/8 px-3 py-2 sm:px-4">
+        <div className="flex items-center gap-2 border-b border-cream/8 px-3 py-2 sm:px-4">
           <Clapperboard className="size-4 shrink-0 text-coral" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold" data-testid="watch-title">
@@ -157,7 +157,7 @@ export function WatchStage({
       )}
 
       {showTip && !compact && status === "ready" && (
-        <div className="flex items-center gap-2 border-b border-white/8 bg-ink-1 px-3 py-1.5 text-xs sm:px-4" role="note">
+        <div className="flex items-center gap-2 border-b border-cream/8 bg-ink-1 px-3 py-1.5 text-xs sm:px-4" role="note">
           <Headphones className="size-3.5 shrink-0 text-coral" aria-hidden />
           <span className="flex-1">Headphones work best: otherwise your mic picks up the video and they hear it twice.</span>
           <button
@@ -199,10 +199,10 @@ export function WatchStage({
           <button
             type="button"
             onClick={watch.resume}
-            className="absolute inset-0 z-10 grid place-items-center bg-black/60 text-white"
+            className="absolute inset-0 z-10 grid place-items-center bg-night-2/85 text-paper"
             data-testid="watch-resume"
           >
-            <span className="flex items-center gap-2 rounded-full bg-coral px-5 py-3 font-bold text-ink-0">
+            <span className="flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-bold text-primary-foreground">
               <Play className="size-5" /> Join playback
             </span>
           </button>
@@ -217,9 +217,9 @@ export function WatchStage({
           onClick={onActivate}
           aria-label="Make the video big"
           data-testid="watch-activate"
-          className="absolute inset-0 z-20 flex items-end justify-start bg-gradient-to-t from-black/60 to-transparent p-2"
+          className="absolute inset-0 z-20 flex items-end justify-start p-2"
         >
-          <span className="flex items-center gap-1.5 rounded-full bg-black/50 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur">
+          <span className="flex items-center gap-1.5 rounded-full bg-night-2 px-2 py-0.5 text-xs font-semibold text-paper">
             <Clapperboard className="size-3" aria-hidden /> Watching
             <Maximize2 className="size-3" aria-hidden />
           </span>

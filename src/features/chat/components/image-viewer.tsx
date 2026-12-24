@@ -160,7 +160,7 @@ function ViewerButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 [&_svg]:size-5 ${className ?? ""}`}
+      className={`grid size-10 place-items-center rounded-full bg-cream/10 text-white transition-colors hover:bg-cream/20 [&_svg]:size-5 ${className ?? ""}`}
     >
       {children}
     </button>

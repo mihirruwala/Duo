@@ -5,7 +5,7 @@ import { z } from "zod";
  * Points are normalised to 0..10000 of the drawing area, so each person's screen size doesn't matter.
  */
 export const DRAW_TOPIC = "duo.draw";
-export const DRAW_COLORS = ["#ff8a6e", "#ff6fae", "#a593ff", "#6ec8ff", "#7ee0a8", "#ffd166", "#ffffff", "#1a1420"] as const;
+export const DRAW_COLORS = ["#ea5a3d", "#e98aa6", "#3c66a8", "#9dc0e6", "#6a9a5c", "#ffc659", "#ffffff", "#2e0d17"] as const;
 export const DRAW_SIZES = [4, 9, 18] as const;
 const MAX_POINTS = 240; // flat x,y pairs per message
 const strokeId = z.string().regex(/^[A-Za-z0-9-]{4,40}$/);

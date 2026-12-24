@@ -36,26 +36,22 @@ export function PresenceBanner({
       data-testid="presence-banner"
       data-tone={tone}
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-sm",
-        tone === "call"
-          ? "border-coral/40 bg-coral/12"
-          : tone === "here"
-            ? "border-mint/30 bg-mint/10"
-            : "border-border bg-ink-1/60",
+        "flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3",
+        tone === "call" ? "bg-tomato text-inkwell" : tone === "here" ? "bg-night-3" : "bg-ink-1",
       )}
     >
       <span className="relative flex size-2.5">
         {(tone === "call" || tone === "here") && (
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-mint opacity-60" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60" />
         )}
         <span
           className={cn(
             "relative inline-flex size-2.5 rounded-full",
-            tone === "away" ? "bg-ink-4" : tone === "call" ? "bg-coral" : "bg-mint",
+            tone === "away" ? "bg-ink-4" : tone === "call" ? "bg-inkwell" : "bg-mint",
           )}
         />
       </span>
-      <span className="min-w-0 flex-1 font-semibold max-sm:basis-[calc(100%-2rem)]">{text}</span>
+      <span className="min-w-0 flex-1 font-semibold break-words max-sm:basis-[calc(100%-2rem)]">{text}</span>
       {tone === "call" ? (
         <Button size="sm" variant="brand" onClick={onJoin} disabled={joining} data-testid="join-partner">
           <PhoneCall /> Join now

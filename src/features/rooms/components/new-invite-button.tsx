@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { InviteShare } from "./invite-share";
 
 /** Host-only: issue a fresh single-use invite (the previous one stops working). */
-export function NewInviteButton({ roomId, size = "sm" }: { roomId: string; size?: "sm" | "default" }) {
+export function NewInviteButton({ roomId, size = "sm" }: { roomId: string; size?: "sm" | "default" | "lg" }) {
   const [pending, startTransition] = useTransition();
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
 
@@ -35,9 +35,9 @@ export function NewInviteButton({ roomId, size = "sm" }: { roomId: string; size?
         {pending ? <Loader2 className="animate-spin" /> : <Link2 />} New invite link
       </Button>
       <Dialog open={invite !== null} onOpenChange={(o) => !o && setInvite(null)}>
-        <DialogContent className="rounded-[1.75rem] sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-2xl">Fresh invite link</DialogTitle>
+            <DialogTitle>Fresh invite link</DialogTitle>
             <DialogDescription>Any earlier link for this room no longer works.</DialogDescription>
           </DialogHeader>
           {invite && <InviteShare code={invite.code} expiresAt={invite.expiresAt} />}

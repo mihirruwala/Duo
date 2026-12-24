@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** "TUESDAY · 1:24 AM" in the viewer's own time, updated each minute. Empty until mounted (no SSR mismatch). */
+/** "Tuesday, 1:24 am" in the viewer's own time, updated each minute. Empty until mounted (no SSR mismatch). */
 export function LocalDayTime() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -19,7 +19,7 @@ export function LocalDayTime() {
   const time = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   return (
     <span suppressHydrationWarning>
-      {day} · {time}
+      {day}, {time}
     </span>
   );
 }

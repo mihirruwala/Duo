@@ -15,16 +15,15 @@ export default function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "center",
         padding: "0 96px",
-        background:
-          "radial-gradient(circle at 12% 0%, rgba(255,138,110,0.30), transparent 55%), radial-gradient(circle at 100% 20%, rgba(165,147,255,0.32), transparent 55%), #120e18",
-        color: "#fff4e6",
+        background: "#4b1322",
+        color: "#fff6ea",
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
         <div style={{ display: "flex", position: "relative", width: 150, height: 96 }}>
           <div
-            style={{ position: "absolute", left: 0, top: 0, width: 96, height: 96, borderRadius: 48, background: "#ff8a6e" }}
+            style={{ position: "absolute", left: 0, top: 0, width: 96, height: 96, borderRadius: 32, background: "#ea5a3d" }}
           />
           <div
             style={{
@@ -33,15 +32,15 @@ export default function OpenGraphImage() {
               top: 0,
               width: 96,
               height: 96,
-              borderRadius: 48,
-              background: "rgba(165,147,255,0.92)",
+              borderRadius: 32,
+              background: "#9dc0e6",
             }}
           />
         </div>
         <div style={{ fontSize: 120, fontWeight: 800, letterSpacing: -4 }}>duo</div>
       </div>
       <div style={{ marginTop: 40, fontSize: 64, fontWeight: 800, letterSpacing: -1.5 }}>A private space for two.</div>
-      <div style={{ marginTop: 18, fontSize: 32, color: "#c9bfd2" }}>
+      <div style={{ marginTop: 18, fontSize: 32, color: "#eac6c4" }}>
         Encrypted calls, chat, watching together, and a hand on the other mouse.
       </div>
     </div>,

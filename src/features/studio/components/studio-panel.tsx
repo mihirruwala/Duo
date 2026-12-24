@@ -43,7 +43,7 @@ const EFFECT_SWATCH: Record<string, string> = {
   vintage: "linear-gradient(135deg,#e9c99a,#7a5230)",
   vhs: "repeating-linear-gradient(0deg,#3b2a6b 0 3px,#6b3b8b 3px 6px)",
   retro: "linear-gradient(135deg,#7fe0c0,#2f5d50)",
-  pixelate: "conic-gradient(#ff8a6e 0 25%,#a593ff 0 50%,#7fe0c0 0 75%,#ffd36b 0)",
+  pixelate: "conic-gradient(#ea5a3d 0 25%,#9dc0e6 0 50%,#6a9a5c 0 75%,#ffc659 0)",
   night: "radial-gradient(circle,#4cff6a,#0b3a12)",
   invert: "linear-gradient(135deg,#1aa3c8,#ff9ec7)",
 };
@@ -70,13 +70,10 @@ export function StudioPanel({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="z-[66] flex max-h-[92dvh] flex-col gap-4 overflow-hidden rounded-[1.75rem] sm:max-w-2xl"
-        data-testid="studio-panel"
-      >
+      <DialogContent className="z-[66] flex max-h-[92dvh] flex-col gap-4 overflow-hidden sm:max-w-2xl" data-testid="studio-panel">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-2xl">
-            <Sparkles className="size-6 text-mint" /> DUO Studio
+          <DialogTitle className="flex items-center gap-2">
+            <Sparkles className="size-6 text-sun" /> DUO Studio
           </DialogTitle>
           <DialogDescription>
             Your person sees exactly this, live. Effects run on your device; nothing is uploaded.
@@ -84,7 +81,7 @@ export function StudioPanel({
         </DialogHeader>
 
         {!supported ? (
-          <p className="rounded-2xl border border-sun/30 bg-sun/10 p-4 text-sm text-sun">
+          <p className="rounded-2xl bg-sun/12 p-4 text-sm text-sun">
             Effects need a recent desktop Chrome or Edge (they use your GPU through insertable media streams). Your call still
             works normally.
           </p>
@@ -167,7 +164,7 @@ export function StudioPanel({
                     selected={config.background.kind === "blur"}
                     onClick={() => set({ background: { kind: "blur", strength: 0.6 } })}
                   >
-                    <span className="size-full rounded-lg bg-[radial-gradient(circle,#b6a9c2,#3a2f44)] blur-[2px]" />
+                    <span className="size-full rounded-lg bg-[radial-gradient(circle,#eac6c4,#6b2436)] blur-[2px]" />
                   </Option>
                   {BACKGROUNDS.map((b) => (
                     <Option
@@ -234,7 +231,7 @@ export function StudioPanel({
 
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-ink-1/60 px-3 py-2.5 text-sm font-semibold">
+    <label className="flex items-center justify-between gap-3 rounded-2xl bg-ink-1 px-3 py-2.5 text-sm font-semibold">
       {label}
       <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
     </label>
@@ -261,8 +258,8 @@ function Option({
       className={cn(
         "flex flex-col items-center gap-1.5 rounded-2xl border p-2 text-xs font-semibold transition-colors",
         selected
-          ? "border-coral bg-coral/10 text-foreground"
-          : "border-border bg-ink-1/50 text-muted-foreground hover:bg-ink-3 hover:text-foreground",
+          ? "border-inkwell bg-primary/30 text-foreground"
+          : "border-transparent bg-ink-1 text-muted-foreground hover:bg-ink-3 hover:text-foreground",
       )}
     >
       <span className="grid aspect-video w-full place-items-center overflow-hidden rounded-lg bg-ink-2">{children}</span>
@@ -335,7 +332,7 @@ export function PerfBadge({ stats, className }: { stats: StudioStats | null; cla
   if (!show || !stats) return null;
   return (
     <span
-      className={cn("absolute top-2 left-2 rounded-lg bg-black/70 px-2 py-1 font-mono text-[0.7rem] text-white", className)}
+      className={cn("absolute top-2 left-2 rounded-lg bg-night-2 px-2 py-1 font-mono text-xs text-paper", className)}
       data-testid="studio-perf"
       data-fps={stats.fps}
       data-ms={stats.ms}

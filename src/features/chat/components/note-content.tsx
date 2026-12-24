@@ -83,7 +83,7 @@ export function VoiceNote({ message, attachment }: { message: ChatMessage; attac
         onClick={toggle}
         disabled={!src}
         aria-label={playing ? "Pause voice message" : "Play voice message"}
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-cream text-ink-0 transition-transform active:scale-95 disabled:opacity-50"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-inkwell text-paper transition-transform active:scale-95 disabled:opacity-50"
       >
         {!src ? (
           <Loader2 className="size-4 animate-spin" />
@@ -101,13 +101,13 @@ export function VoiceNote({ message, attachment }: { message: ChatMessage; attac
               className={cn(
                 // Bars share the width, so the waveform always fits its bubble (docked chat is narrow).
                 "max-w-[3px] min-w-px flex-1 rounded-full transition-colors",
-                i / bars.length < progress ? "bg-cream" : "bg-white/30",
+                i / bars.length < progress ? "bg-cream" : "bg-cream/30",
               )}
               style={{ height: `${Math.max(12, b)}%` }}
             />
           ))}
         </div>
-        <div className="flex items-center justify-between text-[0.7rem] text-muted-foreground">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span className="tabular-nums" data-testid="voice-duration">
             {playing || position > 0 ? formatDuration(position) : formatDuration(durationMs)}
           </span>
@@ -118,7 +118,7 @@ export function VoiceNote({ message, attachment }: { message: ChatMessage; attac
               type="button"
               onClick={() => setSpeed((s) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length]!)}
               aria-label={`Playback speed ${speed}×. Change`}
-              className="rounded-full bg-white/10 px-1.5 font-semibold hover:bg-white/20"
+              className="rounded-full bg-cream/10 px-1.5 font-semibold hover:bg-cream/20"
             >
               {speed}×
             </button>
@@ -178,13 +178,13 @@ export function VideoNote({ message, attachment }: { message: ChatMessage; attac
         />
       </svg>
       {!playing && src && (
-        <span className="absolute inset-0 grid place-items-center bg-black/20">
-          <span className="grid size-12 place-items-center rounded-full bg-black/50 text-white backdrop-blur">
+        <span className="absolute inset-0 grid place-items-center ">
+          <span className="grid size-12 place-items-center rounded-full bg-night-2 text-paper">
             <Play className="ml-0.5 size-5" />
           </span>
         </span>
       )}
-      <span className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[0.7rem] font-semibold text-white tabular-nums">
+      <span className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-night-2 px-2 py-0.5 text-xs font-semibold text-paper tabular-nums">
         <Volume2 className="size-3" aria-hidden />
         {uploading
           ? `${Math.round((message.progress ?? 0) * 100)}%`

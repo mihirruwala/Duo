@@ -74,16 +74,7 @@ export function MessageContent({
       const id = meta.success && isStickerId(meta.data.sticker_id) ? meta.data.sticker_id : null;
       if (!id) return <p className="text-sm text-muted-foreground">Sticker unavailable</p>;
       const label = STICKERS.find((s) => s.id === id)?.label ?? "Sticker";
-      return (
-        <img
-          src={`/stickers/${id}.svg`}
-          alt={label}
-          width={128}
-          height={128}
-          className="size-32 drop-shadow-lg"
-          draggable={false}
-        />
-      );
+      return <img src={`/stickers/${id}.svg`} alt={label} width={128} height={128} className="size-32" draggable={false} />;
     }
     case "image":
       return <ImageContent message={message} attachment={attachment} onOpen={() => onOpenImage(message.id)} />;
@@ -168,7 +159,7 @@ function FileContent({ message, attachment }: { message: ChatMessage; attachment
   }
 
   return (
-    <div className="flex w-64 max-w-full items-center gap-3 rounded-2xl bg-ink-1/70 p-3" data-testid="chat-file">
+    <div className="flex w-64 max-w-full items-center gap-3 rounded-2xl p-0.5" data-testid="chat-file">
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink-3 text-violet">
         <Icon className="size-5" aria-hidden />
       </span>
@@ -207,14 +198,14 @@ function UploadProgress({ progress }: { progress: number }) {
   const pct = Math.round(progress * 100);
   return (
     <span
-      className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur"
+      className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-night-2 px-2.5 py-1 text-xs font-semibold text-paper"
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label="Upload progress"
     >
-      <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
+      <span className="h-1 flex-1 overflow-hidden rounded-full bg-cream/20">
         <span className="block h-full bg-coral transition-[width]" style={{ width: `${pct}%` }} />
       </span>
       {pct}%

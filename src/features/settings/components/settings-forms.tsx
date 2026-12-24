@@ -21,14 +21,17 @@ const nameSchema = z.string().trim().min(1, "Your name can't be empty.").max(40,
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="surface flex flex-col gap-4 rounded-[1.75rem] p-6" aria-labelledby={`s-${title}`}>
+    <section
+      className="paper grid gap-5 rounded-[1.75rem] bg-paper p-6 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-10 md:p-8"
+      aria-labelledby={`s-${title}`}
+    >
       <div>
-        <h2 id={`s-${title}`} className="text-xl font-bold">
+        <h2 id={`s-${title}`} className="text-3xl leading-none font-extrabold">
           {title}
         </h2>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        {description && <p className="mt-2 text-muted-foreground">{description}</p>}
       </div>
-      {children}
+      <div className="flex max-w-xl min-w-0 flex-col gap-4">{children}</div>
     </section>
   );
 }
@@ -62,7 +65,7 @@ export function ProfileForm({ userId, initialName, initialHue }: { userId: strin
         }}
       >
         <div className="flex items-center gap-4">
-          <DuoAvatar name={name || "?"} hue={hue} size="xl" />
+          <DuoAvatar name={name || "?"} hue={hue} size="xl" face />
           <div className="flex flex-1 flex-col gap-2">
             <Label htmlFor="display-name">Name</Label>
             <Input
@@ -90,7 +93,7 @@ export function ProfileForm({ userId, initialName, initialHue }: { userId: strin
             onValueChange={([v]) => setHue(v ?? hue)}
             aria-labelledby="hue-label"
             thumbLabel="Colour"
-            className="[&_[data-slot=slider-track]]:bg-[linear-gradient(90deg,oklch(0.8_0.12_0),oklch(0.8_0.12_60),oklch(0.8_0.12_120),oklch(0.8_0.12_180),oklch(0.8_0.12_240),oklch(0.8_0.12_300),oklch(0.8_0.12_359))]"
+            className="[&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:h-3 [&_[data-slot=slider-track]]:bg-[linear-gradient(90deg,oklch(0.79_0.125_0),oklch(0.79_0.125_60),oklch(0.79_0.125_120),oklch(0.79_0.125_180),oklch(0.79_0.125_240),oklch(0.79_0.125_300),oklch(0.79_0.125_359))]"
           />
         </div>
         <Button type="submit" className="w-fit" disabled={!dirty || pending}>
@@ -118,11 +121,11 @@ export function AlertsSection() {
 
   return (
     <Section title="When your person arrives" description="Saved on this device.">
-      <label className="flex items-center justify-between gap-3 text-sm font-semibold">
+      <label className="flex items-center justify-between gap-4 font-semibold">
         Play a chime
         <Switch checked={prefs.sound} onCheckedChange={(sound) => update({ ...prefs, sound })} aria-label="Play a chime" />
       </label>
-      <label className="flex items-center justify-between gap-3 text-sm font-semibold">
+      <label className="flex items-center justify-between gap-4 font-semibold">
         Show a notification when DUO isn&apos;t in front
         <Switch
           checked={prefs.notify && perm === "granted"}
@@ -193,9 +196,9 @@ export function AccountSection({ email }: { email: string }) {
           }
         }}
       >
-        <DialogContent className="rounded-[1.75rem] sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-2xl">Delete your account?</DialogTitle>
+            <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription>
               This permanently deletes your profile, every room you host (with its messages, photos, files and Moments, for both
               of you), and the files you shared in other rooms. It can&apos;t be undone.
@@ -231,7 +234,7 @@ export function AccountSection({ email }: { email: string }) {
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="delete-confirm">
-                Type <span className="font-mono">DELETE</span> to confirm
+                Type <strong>DELETE</strong> to confirm
               </Label>
               <Input id="delete-confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
             </div>

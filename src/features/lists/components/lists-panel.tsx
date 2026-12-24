@@ -1,20 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ListChecks,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Play,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Loader2, MoreHorizontal, Pencil, Play, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { RoomStill } from "@/components/duo/room-still";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -59,7 +48,7 @@ function ListIndex({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="lists-index">
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
-        <h2 className="text-sm font-bold">Shared lists</h2>
+        <h2 className="text-2xl font-extrabold">Shared lists</h2>
         {!creating && (
           <Button size="sm" variant="ghost" onClick={() => setCreating(true)}>
             <Plus /> New list
@@ -70,15 +59,13 @@ function ListIndex({ onOpen }: { onOpen: (id: string) => void }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {lists.lists.length === 0 && !creating ? (
-          <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
-            <span className="grid size-14 place-items-center rounded-3xl bg-ink-3 text-coral">
-              <ListChecks className="size-7" aria-hidden />
-            </span>
+          <div className="flex flex-col gap-3 px-2 pb-6">
+            <RoomStill state="board" sizes="24rem" className="aspect-[8/5] w-full rounded-3xl object-cover" />
             <p className="font-bold">Lists you both can edit</p>
             <p className="text-sm text-muted-foreground">
               Films to watch, places to go, things to buy. Tick things off together; changes show up for both of you instantly.
             </p>
-            <div className="mt-1 flex flex-wrap justify-center gap-2">
+            <div className="mt-1 flex flex-wrap gap-2">
               {LIST_TEMPLATES.map((t) => (
                 <button
                   key={t.title}
@@ -113,7 +100,7 @@ function ListCard({ list, items, onOpen }: { list: ListRow; items: ListItemRow[]
       type="button"
       onClick={onOpen}
       data-testid="list-card"
-      className="flex w-full items-center gap-3 rounded-2xl bg-ink-2 p-3 text-left ring-1 ring-white/6 transition-colors hover:bg-ink-3"
+      className="flex w-full items-center gap-3 rounded-2xl bg-ink-3 p-3 text-left transition-colors hover:bg-ink-3"
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink-3 text-xl" aria-hidden>
         {list.emoji}
@@ -124,7 +111,7 @@ function ListCard({ list, items, onOpen }: { list: ListRow; items: ListItemRow[]
           {total === 0 ? "Empty" : done === total ? `All ${total} done 🎉` : `${total - done} to go · ${done} done`}
         </span>
         {total > 0 && (
-          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-ink-4" aria-hidden>
+          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink-4" aria-hidden>
             <span className="block h-full rounded-full bg-mint" style={{ width: `${(done / total) * 100}%` }} />
           </span>
         )}
@@ -175,7 +162,7 @@ function NewListForm({
   const [busy, setBusy] = useState(false);
   return (
     <form
-      className="mx-3 mb-2 flex items-center gap-2 rounded-2xl bg-ink-2 p-2 ring-1 ring-white/6"
+      className="mx-3 mb-2 flex items-center gap-2 rounded-2xl bg-ink-3 p-2"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!title.trim() || busy) return;
@@ -266,7 +253,7 @@ function ListDetail({ list, onBack }: { list: ListRow; onBack: () => void }) {
             className="h-9"
           />
         ) : (
-          <h2 className="min-w-0 flex-1 truncate font-bold" data-testid="list-title">
+          <h2 className="min-w-0 flex-1 truncate text-2xl font-extrabold" data-testid="list-title">
             {list.title}
           </h2>
         )}
@@ -294,10 +281,7 @@ function ListDetail({ list, onBack }: { list: ListRow; onBack: () => void }) {
       </div>
 
       {confirmDelete && (
-        <div
-          role="alert"
-          className="mx-3 mb-2 flex items-center gap-2 rounded-2xl border border-danger/30 bg-danger/10 p-2.5 text-sm"
-        >
+        <div role="alert" className="mx-3 mb-2 flex items-center gap-2 rounded-2xl bg-ink-3 p-2.5 text-sm">
           <span className="flex-1">
             Delete “{list.title}” and its {items.length} items for both of you?
           </span>
@@ -392,7 +376,7 @@ function ItemRow({ item }: { item: ListItemRow }) {
 
   return (
     <li
-      className="group/item flex items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-ink-2"
+      className="group/item flex items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-ink-3"
       data-testid="list-item"
       data-done={item.done ? "" : undefined}
     >
@@ -404,7 +388,7 @@ function ItemRow({ item }: { item: ListItemRow }) {
         onClick={() => void lists.setDone(item.id, !item.done).then((err) => err && toast.error(err))}
         className={cn(
           "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors",
-          item.done ? "border-mint bg-mint text-ink-0" : "border-ink-4 hover:border-mint",
+          item.done ? "border-mint bg-mint text-inkwell" : "border-ink-4 hover:border-mint",
         )}
       >
         {item.done && <Check className="size-3" strokeWidth={3} aria-hidden />}
@@ -432,7 +416,7 @@ function ItemRow({ item }: { item: ListItemRow }) {
             <Linkified text={item.body} />
           </p>
         )}
-        <p className="text-[0.7rem] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {item.done && doneBy
             ? `Done by ${byMe(item.done_by) ? "you" : doneBy.name}`
             : adder

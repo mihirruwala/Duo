@@ -279,7 +279,8 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
             "[@media(hover:none)]:touch-pan-y [@media(hover:none)]:[-webkit-touch-callout:none] [@media(hover:none)]:select-none",
             held && "scale-[1.03]",
             !bare && "px-3.5 py-2",
-            !bare && (mine ? "rounded-br-lg bg-coral/18 text-cream" : "rounded-bl-lg bg-ink-3"),
+            !bare && !deleted && "bubble",
+            !bare && (mine ? "rounded-br-lg bg-coral" : "rounded-bl-lg bg-them"),
             deleted && "bg-transparent px-1 py-0",
             m.status === "failed" && "ring-1 ring-destructive/60",
           )}
@@ -289,7 +290,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
               type="button"
               onClick={() => props.onJump(m.reply_to!)}
               className={cn(
-                "mb-1.5 flex w-full max-w-64 flex-col rounded-xl border-l-3 border-violet bg-black/20 px-2.5 py-1 text-left text-xs",
+                "mb-1.5 flex w-full max-w-64 flex-col rounded-xl border-l-3 border-violet bg-foreground/10 px-2.5 py-1 text-left text-xs",
                 bare && "mb-1",
               )}
               data-testid="reply-quote"
@@ -333,7 +334,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
                 >
                   Cancel <kbd className="opacity-60">esc</kbd>
                 </button>
-                <button type="submit" className="rounded-lg bg-coral px-2 py-1 font-semibold text-ink-0">
+                <button type="submit" className="rounded-lg bg-primary px-2 py-1 font-semibold text-primary-foreground">
                   Save <kbd className="opacity-60">↵</kbd>
                 </button>
               </span>
@@ -349,9 +350,9 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
         {!deleted && !editing && confirmed && (
           <div
             className={cn(
-              "absolute -top-4 z-10 flex items-center gap-0.5 rounded-xl border border-border bg-popover p-0.5 opacity-0 shadow-lg transition-opacity group-focus-within/msg:opacity-100 group-hover/msg:opacity-100",
+              "absolute -top-7 z-10 flex items-center gap-0.5 paper rounded-full bg-paper p-1 opacity-0 shadow-lg shadow-ink-0/40 transition-opacity group-focus-within/msg:opacity-100 group-hover/msg:opacity-100",
               // Touch: only after a long-press, a little higher so the finger doesn't cover it.
-              "[@media(hover:none)]:-top-12 [@media(hover:none)]:rounded-2xl",
+              "[@media(hover:none)]:-top-12 [@media(hover:none)]:rounded-full",
               mine ? "right-2" : "left-2",
               (pickerOpen || confirmDelete) && "opacity-100",
               held || pickerOpen || confirmDelete
@@ -437,7 +438,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
                   }}
                   onBlur={() => setConfirmDelete(false)}
                   autoFocus
-                  className="rounded-lg bg-danger px-2 py-1 text-xs font-bold text-ink-0"
+                  className="rounded-lg bg-danger px-2 py-1 text-xs font-bold text-danger-foreground"
                 >
                   Delete?
                 </button>
@@ -464,7 +465,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
                     data-testid="reaction-chip"
                     className={cn(
                       "flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm transition-colors",
-                      r.mine ? "border-coral/60 bg-coral/15" : "border-border bg-ink-2 hover:bg-ink-3",
+                      r.mine ? "border-butter bg-butter/20" : "border-transparent bg-ink-3 hover:bg-ink-4",
                     )}
                   >
                     <span key={r.count} className="motion-safe:animate-[duo-chip-pop_.35s_ease-out]">
@@ -484,7 +485,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
 
       <span
         className={cn(
-          "mt-0.5 flex items-center gap-1.5 px-1 text-[0.7rem] text-muted-foreground",
+          "mt-0.5 flex items-center gap-1.5 px-1 text-xs text-muted-foreground",
           !(props.status || m.status !== "sent") && "sr-only group-hover/msg:not-sr-only",
         )}
       >
@@ -503,7 +504,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
             {m.edited_at && !deleted && <span data-testid="edited">· edited</span>}
             {m.status === "sending" && <span>· Sending…</span>}
             {props.status && (
-              <span data-testid="receipt" className={props.status === "Read" ? "font-semibold text-mint" : undefined}>
+              <span data-testid="receipt" className={props.status === "Read" ? "font-semibold text-foreground" : undefined}>
                 · {props.status}
               </span>
             )}

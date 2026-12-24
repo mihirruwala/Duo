@@ -55,7 +55,7 @@ export function GifPicker({ onPick }: { onPick: (gif: Gif) => void }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search GIPHY"
           maxLength={80}
-          className="h-10 w-full rounded-xl border border-input bg-ink-1 pr-3 pl-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-10 w-full rounded-xl border border-input bg-ink-2 pr-3 pl-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="gif-search"
         />
       </label>
@@ -104,7 +104,7 @@ export function GifPicker({ onPick }: { onPick: (gif: Gif) => void }) {
           <p className="p-4 text-center text-sm text-muted-foreground">No GIFs found.</p>
         )}
       </div>
-      <p className="text-right text-[0.65rem] tracking-wide text-muted-foreground uppercase">Powered by GIPHY</p>
+      <p className="text-right text-xs text-muted-foreground">Powered by GIPHY</p>
     </div>
   );
 }

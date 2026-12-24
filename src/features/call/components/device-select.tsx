@@ -24,7 +24,7 @@ export function DeviceSelect({
   const selected = value && devices.some((d) => d.deviceId === value) ? value : (devices[0]?.deviceId ?? "");
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
       <div className="relative">
@@ -33,7 +33,7 @@ export function DeviceSelect({
           value={selected}
           disabled={disabled || devices.length === 0}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 w-full appearance-none truncate rounded-xl border border-input bg-ink-1/70 pr-9 pl-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+          className="h-11 w-full appearance-none truncate rounded-xl border border-input bg-ink-2 pr-9 pl-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
         >
           {devices.length === 0 && <option value="">No devices found</option>}
           {devices.map((d, i) => (

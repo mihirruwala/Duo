@@ -6,8 +6,8 @@ import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      theme="dark"
-      className="toaster group"
+      theme="light"
+      className="toaster paper group"
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />
@@ -35,7 +35,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast !rounded-2xl !border-0 !shadow-xl",
+          actionButton: "!h-9 !rounded-full !bg-primary !px-4 !font-semibold !text-primary-foreground",
         },
       }}
       {...props}

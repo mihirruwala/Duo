@@ -24,16 +24,16 @@ export function InviteShare({ code, expiresAt }: { code: string; expiresAt: stri
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 rounded-2xl border border-border bg-ink-1 p-2 pl-3">
+      <div className="flex items-center gap-2 rounded-full bg-ink-1 p-1.5 pl-4">
         <input
           readOnly
           value={url}
           aria-label="Invite link"
           data-testid="invite-link"
           onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 flex-1 bg-transparent font-mono text-sm text-cream outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[0.95rem] text-foreground outline-none"
         />
-        <Button size="sm" variant={copied ? "secondary" : "default"} onClick={copy} disabled={!url}>
+        <Button size="sm" variant={copied ? "secondary" : "outline"} onClick={copy} disabled={!url}>
           {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
         </Button>
       </div>

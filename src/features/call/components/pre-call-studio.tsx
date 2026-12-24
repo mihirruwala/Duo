@@ -83,20 +83,20 @@ export function PreCallStudio({
             joining={joining}
           />
         )}
-        <div className="relative mx-auto aspect-[3/4] max-h-[58dvh] w-full overflow-hidden rounded-[1.75rem] bg-ink-0 ring-1 ring-white/8">
+        <div className="relative mx-auto aspect-[3/4] max-h-[58dvh] w-full overflow-hidden rounded-[1.75rem] bg-ink-1">
           {video ? (
             <LocalVideo track={video} />
           ) : (
             <div className="grid h-full place-items-center">
               <div className="flex flex-col items-center gap-3 px-6 text-center">
-                <DuoAvatar name={myName} hue={myHue} size="xl" />
+                <DuoAvatar name={myName} hue={myHue} size="xl" face />
                 <p className="text-sm text-muted-foreground">
                   {media.starting ? "Starting camera…" : (media.videoError ?? "Camera is off")}
                 </p>
               </div>
             </div>
           )}
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-4 bg-gradient-to-t from-black/60 to-transparent p-4">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 p-4">
             <ToggleButton
               on={prefs.micOn && !!audio}
               onLabel="Turn off microphone"
@@ -118,7 +118,7 @@ export function PreCallStudio({
                 type="button"
                 onClick={flipCamera}
                 aria-label="Switch camera"
-                className="grid size-12 place-items-center rounded-full bg-white/15 text-white backdrop-blur active:scale-95"
+                className="grid size-12 place-items-center rounded-full bg-night-2 text-paper active:scale-95"
               >
                 <SwitchCamera className="size-5" />
               </button>
@@ -142,26 +142,23 @@ export function PreCallStudio({
             className="flex items-center gap-3 rounded-2xl bg-ink-2 px-4 py-3 text-left active:bg-ink-3"
           >
             <Sparkles className="size-4 text-mint" aria-hidden />
-            <span className="flex-1 text-[15px] font-semibold">Filters & backgrounds</span>
+            <span className="flex-1 text-base font-semibold">Filters & backgrounds</span>
             <span className="text-sm text-muted-foreground">{studioSummary(studio.config)}</span>
             <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
           </button>
         )}
 
         {joinError && (
-          <p
-            role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
+          <p role="alert" className="rounded-xl bg-destructive/12 px-3.5 py-2.5 text-sm font-medium text-destructive">
             {joinError}
           </p>
         )}
 
-        <div className="sticky bottom-0 mt-auto bg-ink-1 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 mt-auto bg-background pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button
             size="lg"
             variant="brand"
-            className="h-14 w-full rounded-2xl text-[17px]"
+            className="h-14 w-full text-[17px]"
             onClick={() => onJoin(prefs)}
             disabled={joining || media.starting}
           >
@@ -185,21 +182,21 @@ export function PreCallStudio({
             joining={joining}
           />
         )}
-        <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-ink-0 shadow-[0_40px_100px_-40px_oklch(0.74_0.165_30/45%)] ring-1 ring-white/10">
+        <div className="relative aspect-video overflow-hidden rounded-[1.75rem] bg-ink-1">
           {video ? (
             <LocalVideo track={video} />
           ) : (
             <div className="grid h-full place-items-center">
               <div className="flex flex-col items-center gap-3 px-6 text-center">
-                <DuoAvatar name={myName} hue={myHue} size="xl" />
+                <DuoAvatar name={myName} hue={myHue} size="xl" face />
                 <p className="text-sm text-muted-foreground">
                   {media.starting ? "Starting camera…" : (media.videoError ?? "Camera is off")}
                 </p>
               </div>
             </div>
           )}
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-black/60 to-transparent p-4">
-            <span className="rounded-full bg-black/40 px-3 py-1 text-sm font-semibold backdrop-blur">{myName}</span>
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4">
+            <span className="rounded-full bg-night-2 px-3.5 py-1.5 text-sm font-semibold">{myName}</span>
             <div className="flex gap-2">
               <ToggleButton
                 on={prefs.micOn && !!audio}
@@ -221,7 +218,7 @@ export function PreCallStudio({
           </div>
         </div>
 
-        <div className="surface flex flex-wrap items-center gap-4 rounded-2xl px-4 py-3">
+        <div className="flex flex-wrap items-center gap-4 px-2">
           <span className="flex items-center gap-2 text-sm font-semibold">
             <Mic className="size-4 text-muted-foreground" aria-hidden /> Mic check
           </span>
@@ -233,16 +230,12 @@ export function PreCallStudio({
       </section>
 
       <section aria-label="Join" className="flex flex-col gap-5">
-        <div className="surface flex flex-col gap-5 rounded-[2rem] p-6">
+        <div className="paper flex flex-col gap-5 rounded-[1.75rem] bg-paper p-6 sm:p-7">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.3em] text-cream/55 uppercase">Ready to join</p>
-            <h1
-              className="mt-2 truncate font-display text-[2.6rem] leading-none font-extrabold tracking-[-0.035em]"
-              data-testid="room-name"
-            >
+            <h1 className="truncate pb-1 text-[clamp(2.6rem,4.5vw,3.6rem)] leading-[0.95] font-extrabold" data-testid="room-name">
               {roomName}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-muted-foreground">
               {partnerName ? `With ${partnerName}` : "Your person hasn't accepted the invite yet"}
             </p>
           </div>
@@ -282,15 +275,15 @@ export function PreCallStudio({
               type="button"
               onClick={() => setStudioOpen(true)}
               data-testid="open-studio"
-              className="flex items-center justify-between rounded-2xl border border-border bg-ink-1/60 px-4 py-3 text-left transition-colors hover:bg-ink-3"
+              className="flex items-center justify-between rounded-2xl bg-ink-1 px-4 py-3 text-left transition-colors hover:bg-ink-3"
             >
               <span className="flex items-center gap-2 text-sm font-semibold">
                 <Sparkles className="size-4 text-mint" aria-hidden /> Filters & backgrounds
               </span>
-              <span className="text-xs text-muted-foreground">{studioSummary(studio.config)}</span>
+              <span className="text-sm text-muted-foreground">{studioSummary(studio.config)}</span>
             </button>
           ) : (
-            <div className="flex items-center justify-between rounded-2xl border border-border bg-ink-1/60 px-4 py-3">
+            <div className="flex items-center justify-between rounded-2xl bg-ink-1 px-4 py-3">
               <span className="flex items-center gap-2 text-sm font-semibold">
                 <Sparkles className="size-4 text-mint" aria-hidden /> Filters & backgrounds
               </span>
@@ -299,10 +292,7 @@ export function PreCallStudio({
           )}
 
           {joinError && (
-            <p
-              role="alert"
-              className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            >
+            <p role="alert" className="rounded-xl bg-destructive/12 px-3.5 py-2.5 text-sm font-medium text-destructive">
               {joinError}
             </p>
           )}
@@ -311,8 +301,8 @@ export function PreCallStudio({
             {joining && <Loader2 className="animate-spin" />} Join call
           </Button>
         </div>
-        {aside}
       </section>
+      {aside && <div className="lg:col-span-2">{aside}</div>}
       <StudioPanel open={studioOpen} onOpenChange={setStudioOpen} track={video} stats={studio.stats} />
     </div>
   );
@@ -341,8 +331,8 @@ function ToggleButton({
       aria-label={on ? onLabel : offLabel}
       aria-pressed={on}
       className={cn(
-        "grid size-11 place-items-center rounded-full backdrop-blur transition-colors max-sm:size-12",
-        on ? "bg-white/15 text-white hover:bg-white/25" : "bg-danger text-ink-0 hover:brightness-110",
+        "grid size-11 place-items-center rounded-full transition-colors max-sm:size-12",
+        on ? "bg-night-2 text-paper hover:bg-night-3" : "bg-danger text-danger-foreground ",
       )}
     >
       <Icon className="size-5" />

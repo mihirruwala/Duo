@@ -27,7 +27,7 @@ export function FullscreenButton({ active, onToggle }: { active: boolean; onTogg
     <Button
       size="icon-sm"
       variant="ghost"
-      className="bg-black/40 backdrop-blur"
+      className="bg-cream/12"
       aria-label={active ? "Exit full screen" : "Full screen"}
       aria-pressed={active}
       data-testid="stage-fullscreen"
@@ -46,7 +46,7 @@ export function FullscreenPartner() {
   if (!remote) return null;
   return (
     <div className="pointer-events-none absolute right-4 bottom-16 z-30 w-48 sm:w-64" data-testid="fullscreen-partner">
-      <ParticipantTile trackRef={remote} variant="thumb" className="aspect-video w-full shadow-2xl" />
+      <ParticipantTile trackRef={remote} variant="thumb" className="aspect-video w-full ring-4 ring-night-2" />
     </div>
   );
 }

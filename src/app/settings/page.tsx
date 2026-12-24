@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "@/components/duo/app-header";
-import { Ambient } from "@/components/duo/ambient";
+import { BackToRooms } from "@/components/duo/back-link";
 import { PhoneLargeTitle, PhoneTabBar } from "@/components/duo/phone-tab-bar";
 import { SetupRequired } from "@/components/duo/setup-required";
 import { AccountSection, AlertsSection, ProfileForm } from "@/features/settings/components/settings-forms";
@@ -22,20 +20,16 @@ export default async function SettingsPage() {
   const hue = profile?.avatar_hue ?? 20;
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col max-sm:pb-28">
-      <Ambient intensity={0.8} />
+    <div className="flex min-h-dvh flex-col bg-background max-sm:pb-28">
       <div className="max-sm:hidden">
         <AppHeader name={name} hue={hue} />
       </div>
       <PhoneLargeTitle title="Settings" />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-2 pb-16 max-sm:gap-5 max-sm:pb-4 sm:px-6">
-        <Link
-          href="/home"
-          className="inline-flex w-fit items-center gap-1.5 font-mono text-[11px] tracking-[0.3em] text-cream/55 uppercase hover:text-cream max-sm:hidden"
-        >
-          <ArrowLeft className="size-3.5" /> All rooms
-        </Link>
-        <h1 className="font-display text-5xl font-extrabold tracking-[-0.035em] max-sm:hidden">Settings</h1>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 pt-2 pb-16 max-sm:gap-5 max-sm:pb-4 sm:px-6">
+        <div className="max-sm:hidden">
+          <BackToRooms />
+          <h1 className="app-title mt-4 mb-2">Settings</h1>
+        </div>
         <ProfileForm userId={user.id} initialName={name} initialHue={hue} />
         <AlertsSection />
         <AccountSection email={user.email ?? ""} />

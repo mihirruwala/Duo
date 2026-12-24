@@ -57,7 +57,7 @@ export function ScreenShareStage({
       data-slot={compact ? "thumb" : "main"}
       style={style}
       className={cn(
-        "relative flex min-h-0 flex-col overflow-hidden bg-ink-0 ring-1 ring-white/8",
+        "relative flex min-h-0 flex-col overflow-hidden bg-ink-0",
         compact ? "aspect-video w-full rounded-2xl" : "h-full rounded-[1.75rem]",
       )}
     >
@@ -67,23 +67,18 @@ export function ScreenShareStage({
           onClick={onActivate}
           aria-label={isLocal ? "Make your shared screen big" : `Make ${name}'s screen big`}
           data-testid="share-activate"
-          className="absolute inset-0 z-20 flex items-end justify-start bg-gradient-to-t from-black/60 to-transparent p-2 text-left"
+          className="absolute inset-0 z-20 flex items-end justify-start p-2 text-left"
         >
-          <span className="flex items-center gap-1.5 rounded-full bg-black/50 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur">
+          <span className="flex items-center gap-1.5 rounded-full bg-night-2 px-2 py-0.5 text-xs font-semibold text-paper">
             <span className="size-1.5 animate-pulse rounded-full bg-danger" aria-hidden />
             {watchMode ? (isLocal ? "Your show" : `${name}'s show`) : isLocal ? "Your screen" : `${name}'s screen`}
             <Maximize2 className="size-3" aria-hidden />
           </span>
         </button>
       )}
-      <div
-        className={cn(
-          "absolute inset-x-0 top-0 z-10 flex items-center gap-3 bg-gradient-to-b from-black/70 to-transparent p-3 sm:p-4",
-          compact && "hidden",
-        )}
-      >
-        <span className="flex items-center gap-1.5 rounded-full bg-danger px-2.5 py-1 text-xs font-extrabold tracking-wider text-ink-0">
-          <span className="size-1.5 animate-pulse rounded-full bg-ink-0" aria-hidden /> LIVE
+      <div className={cn("z-10 flex shrink-0 items-center gap-3 bg-night px-3 py-2 sm:px-4", compact && "hidden")}>
+        <span className="flex items-center gap-1.5 rounded-full bg-danger px-2.5 py-1 text-xs font-extrabold text-danger-foreground">
+          <span className="size-1.5 animate-pulse rounded-full bg-current" aria-hidden /> Live
         </span>
         <span className="truncate text-sm font-semibold" role="status">
           {isLocal
@@ -106,7 +101,7 @@ export function ScreenShareStage({
       </div>
 
       {isLocal && compact ? (
-        <div className="grid flex-1 place-items-center bg-ink-1">
+        <div className="grid flex-1 place-items-center bg-night">
           <MonitorUp className="size-7 text-coral" aria-hidden />
         </div>
       ) : isLocal && watchMode ? (
@@ -124,7 +119,7 @@ export function ScreenShareStage({
                 <Pause className="size-4" aria-hidden /> {pauseAsk.name} asked you to pause
               </p>
             )}
-            <p className="text-lg font-bold">Your show is live for {partnerName ?? "your person"}</p>
+            <p className="text-lg font-extrabold">Your show is live for {partnerName ?? "your person"}</p>
             <ol className="flex flex-col gap-1 text-left text-sm text-muted-foreground">
               {onPopOut && <li>1. Pop out {partnerName ?? "their"}’s face so you can see them over the show.</li>}
               <li>
@@ -151,7 +146,7 @@ export function ScreenShareStage({
             <span className="grid size-16 place-items-center rounded-3xl bg-ink-3 text-coral">
               <MonitorUp className="size-8" aria-hidden />
             </span>
-            <p className="text-lg font-bold">
+            <p className="text-lg font-extrabold">
               {localTitle ? `“${localTitle}” is live for the other person` : "Your screen is live for the other person"}
             </p>
             <p className="text-sm text-muted-foreground">
@@ -165,9 +160,12 @@ export function ScreenShareStage({
           </div>
         </div>
       ) : (
-        <VideoTrack trackRef={trackRef} className="h-full w-full bg-black object-contain" />
+        // The control layer maps clicks to the shared tab, so it has to cover exactly the video and nothing else.
+        <div className="relative min-h-0 flex-1">
+          <VideoTrack trackRef={trackRef} className="absolute inset-0 h-full w-full bg-black object-contain" />
+          {!compact && renderOverlay?.(stage)}
+        </div>
       )}
-      {!compact && renderOverlay?.(stage)}
       {fullscreen.active && <FullscreenPartner />}
     </div>
   );
@@ -178,10 +176,7 @@ function ShowVolume({ participant, className }: { participant: Participant; clas
   const [volume, setVolume] = useState(1);
   const Icon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   return (
-    <span
-      className={cn("flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 backdrop-blur", className)}
-      title="Show volume"
-    >
+    <span className={cn("flex items-center gap-2 rounded-full bg-cream/12 px-3 py-1", className)} title="Show volume">
       <Icon className="size-4 shrink-0" aria-hidden />
       <Slider
         className="w-24"
@@ -218,7 +213,7 @@ function AskPause({ onAsk, sharer }: { onAsk: () => boolean; sharer: string }) {
       aria-live="polite"
       title={asked ? `${sharer} has been asked` : `Ask ${sharer} to pause the show`}
       data-testid="ask-pause"
-      className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold backdrop-blur transition-colors hover:bg-black/60 disabled:cursor-default disabled:text-mint"
+      className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-cream/12 px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-cream/20 disabled:cursor-default disabled:text-mint"
     >
       {asked ? <Check className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
       {asked ? "Asked" : "Ask to pause"}

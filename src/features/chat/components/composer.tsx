@@ -83,10 +83,10 @@ export function Composer({
   }
 
   return (
-    <div className="border-t border-border p-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div className="p-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       {reply && (
         <div
-          className="mb-2 flex items-center gap-2 rounded-xl border-l-3 border-violet bg-ink-1/70 px-3 py-1.5 text-xs"
+          className="mb-2 flex items-center gap-2 rounded-xl border-l-3 border-violet bg-ink-3 px-3 py-1.5 text-xs"
           data-testid="reply-bar"
         >
           <span className="min-w-0 flex-1">
@@ -177,7 +177,7 @@ export function Composer({
 
           {gifsEnabled && (
             <Popover open={gifOpen} onOpenChange={setGifOpen}>
-              <PopoverTrigger aria-label="GIF" className={cn(iconClass, "text-[0.7rem] font-extrabold")}>
+              <PopoverTrigger aria-label="GIF" className={cn(iconClass, "text-xs font-extrabold")}>
                 GIF
               </PopoverTrigger>
               <PopoverContent side="top" align="start" className="w-auto rounded-2xl p-3">
@@ -219,7 +219,7 @@ export function Composer({
               }}
               aria-invalid={over || undefined}
               data-testid="composer"
-              className="field-sizing-content max-h-36 min-h-10 w-full resize-none rounded-2xl border border-input bg-ink-1/70 px-3.5 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="block field-sizing-content max-h-36 min-h-10 w-full resize-none rounded-3xl bg-ink-3 px-4 py-2 text-[0.95rem] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             />
           </label>
           {text.trim() ? (
@@ -228,7 +228,7 @@ export function Composer({
               onClick={send}
               disabled={over}
               aria-label="Send"
-              className="grid size-10 shrink-0 place-items-center rounded-2xl bg-coral text-ink-0 transition-[filter,opacity] hover:brightness-110 disabled:opacity-40"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[filter,opacity] hover:bg-primary-hover disabled:opacity-40"
             >
               <SendHorizontal className="size-5" />
             </button>
@@ -238,7 +238,7 @@ export function Composer({
               onClick={() => void record("voice")}
               aria-label="Record a voice message"
               data-testid="record-voice"
-              className="grid size-10 shrink-0 place-items-center rounded-2xl bg-coral text-ink-0 transition-[filter,opacity] hover:brightness-110"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[filter,opacity] hover:bg-primary-hover"
             >
               <Mic className="size-5" />
             </button>
@@ -255,7 +255,7 @@ export function Composer({
 }
 
 const iconClass =
-  "grid size-10 shrink-0 place-items-center rounded-2xl text-muted-foreground transition-colors hover:bg-ink-3 hover:text-foreground [&_svg]:size-5";
+  "grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-ink-3 hover:text-foreground [&_svg]:size-5";
 
 function RecordingBar({
   kind,
@@ -305,13 +305,13 @@ function RecordingBar({
           type="button"
           onClick={onCancel}
           aria-label="Discard recording"
-          className="grid size-10 shrink-0 place-items-center rounded-2xl text-muted-foreground hover:bg-ink-3 hover:text-danger"
+          className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-ink-3 hover:text-danger"
         >
           <Trash2 className="size-5" />
         </button>
-        <span className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl bg-ink-1/70 px-3 py-2" role="status">
+        <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-ink-3 px-3.5 py-2" role="status">
           <span className="size-2.5 shrink-0 animate-pulse rounded-full bg-danger" aria-hidden />
-          <span className="font-mono text-sm tabular-nums" data-testid="recording-time">
+          <span className="text-sm tabular-nums" data-testid="recording-time">
             {starting ? "Starting…" : formatDuration(elapsed)}
           </span>
           <span className="sr-only">Recording {kind === "video" ? "a video" : "a voice"} message</span>
@@ -328,7 +328,7 @@ function RecordingBar({
           disabled={starting}
           aria-label="Send recording"
           data-testid="recording-send"
-          className="grid size-10 shrink-0 place-items-center rounded-2xl bg-coral text-ink-0 transition-[filter,opacity] hover:brightness-110 disabled:opacity-40"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[filter,opacity] hover:bg-primary-hover disabled:opacity-40"
         >
           <SendHorizontal className="size-5" />
         </button>

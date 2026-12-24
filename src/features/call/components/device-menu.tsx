@@ -42,7 +42,7 @@ function DeviceGroup({ kind, title, devices }: { kind: Kind; title: string; devi
 
   return (
     <>
-      <DropdownMenuLabel className="text-xs tracking-wide text-muted-foreground uppercase">{title}</DropdownMenuLabel>
+      <DropdownMenuLabel className="text-xs text-muted-foreground">{title}</DropdownMenuLabel>
       {list.map((d, i) => (
         <DropdownMenuItem
           key={d.deviceId}
@@ -71,7 +71,7 @@ export function DeviceMenu({ kind }: { kind: "audio" | "video" }) {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label={kind === "audio" ? "Choose microphone and speaker" : "Choose camera"}
-        className="-ml-1 grid h-12 w-6 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-ink-3 hover:text-foreground"
+        className="-ml-1 grid h-12 w-6 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-cream/12 hover:text-foreground"
       >
         <ChevronUp className="size-4" />
       </DropdownMenuTrigger>

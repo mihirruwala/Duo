@@ -37,11 +37,11 @@ test("room look is shared live, and search finds and jumps to old messages", asy
   const accent = (p: Page) =>
     p.getByTestId("chat-panel").evaluate((el) => getComputedStyle(el).getPropertyValue("--duo-coral").trim());
   await expect.poll(() => wallpaper(gabe), { timeout: 10_000 }).toContain("radial-gradient");
-  await expect.poll(() => accent(gabe)).toBe("oklch(0.76 0.12 235)");
+  await expect.poll(() => accent(gabe)).toBe("#8fb8e8");
   // ...and it's still there after a reload.
   await gabe.reload();
   await openChat(gabe);
-  await expect.poll(() => accent(gabe), { timeout: 10_000 }).toBe("oklch(0.76 0.12 235)");
+  await expect.poll(() => accent(gabe), { timeout: 10_000 }).toBe("#8fb8e8");
 
   // Search: the hit is highlighted, LIKE wildcards are plain text, and picking a hit jumps to it.
   await say(hana, "the sushi place on 5th is open till 11");

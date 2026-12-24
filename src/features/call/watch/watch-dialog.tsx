@@ -109,7 +109,7 @@ export function WatchDialog({
             </div>
           )}
           {onSyncTab && (
-            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-ink-1/70 p-3 text-sm">
+            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-ink-1 p-3 text-sm">
               <Tv className="size-5 shrink-0 text-mint" aria-hidden />
               <span className="flex-1 text-muted-foreground">
                 Netflix, Disney+ or another site? Each watch on your own account, kept in sync.
@@ -128,7 +128,7 @@ export function WatchDialog({
             </div>
           )}
           {onShareTab && (
-            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-ink-1/70 p-3 text-sm">
+            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-ink-1 p-3 text-sm">
               <Popcorn className="size-5 shrink-0 text-coral" aria-hidden />
               <span className="flex-1 text-muted-foreground">Watching on another site? Share that tab, with its sound.</span>
               <Button

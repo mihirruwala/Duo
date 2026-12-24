@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Bricolage_Grotesque, Figtree, Geist_Mono } from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 import { AppToaster } from "@/components/duo/app-toaster";
 import { ServiceWorker } from "@/components/duo/service-worker";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { storyFont } from "@/features/landing/fonts";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], display: "swap" });
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1a1420",
+  themeColor: "#4b1322",
   colorScheme: "dark",
   // Draw under the notch and home bar; layouts pad themselves with env(safe-area-inset-*).
   viewportFit: "cover",
@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Every page renders per request: required for the CSP nonce and per-user content.
   await connection();
   return (
-    <html lang="en" className={`dark ${bricolage.variable} ${figtree.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`dark ${storyFont.variable} ${figtree.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
         <AppToaster />

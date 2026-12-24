@@ -6,6 +6,7 @@ import { createContext, use, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Bell, BellOff, PhoneCall } from "lucide-react";
 import { toast } from "sonner";
+import { RoomStill, type RoomState } from "@/components/duo/room-still";
 import { Button } from "@/components/ui/button";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { KNOCK_EVENT, OFFLINE, partnerPresenceFrom, type PartnerPresence } from "@/shared/presence";
@@ -88,35 +89,39 @@ export function HomePresence({ myId, rooms, children }: { myId: string; rooms: H
   return <PresenceContext value={presence}>{children}</PresenceContext>;
 }
 
-/** Live status line for a room card. */
-/** `short`: for a column that already names your person ("Away" rather than "With Sneha"). */
-export function RoomPresenceStatus({
+/** The room's picture, matching the status line next to it. */
+export function PresenceStill({
   roomId,
-  slug,
-  partnerName,
-  short = false,
-  duplicate = false,
+  joined,
+  ...image
 }: {
   roomId: string;
-  slug: string;
-  partnerName: string;
-  short?: boolean;
-  /** A second copy for another screen size: no test id, so each card exposes exactly one. */
-  duplicate?: boolean;
+  /** Somebody has the other half. */
+  joined: boolean;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
 }) {
+  const p = use(PresenceContext)[roomId] ?? OFFLINE;
+  const state: RoomState = !joined ? "waiting" : p.inCall || p.where === "room" ? "here" : p.online ? "near" : "away";
+  return <RoomStill state={state} {...image} />;
+}
+
+/** Live status line for a room card. */
+export function RoomPresenceStatus({ roomId, slug, partnerName }: { roomId: string; slug: string; partnerName: string }) {
   const p = use(PresenceContext)[roomId] ?? OFFLINE;
   if (p.inCall) {
     return (
       <span
-        className="flex items-center gap-2 text-sm font-semibold text-coral"
-        data-testid={duplicate ? undefined : "room-presence"}
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.95rem] font-semibold text-coral"
+        data-testid="room-presence"
         data-state="call"
       >
-        <span className="size-2 animate-pulse rounded-full bg-coral" aria-hidden /> {partnerName} is in the call
-        <Button asChild size="xs" variant="brand" className="relative z-[1] ml-auto">
-          <Link href={`/r/${slug}`}>
-            <PhoneCall /> Join
-          </Link>
+        <span className="flex items-center gap-2">
+          <PhoneCall className="size-4" aria-hidden /> {partnerName} is in the call
+        </span>
+        <Button asChild size="xs" className="relative z-[1]">
+          <Link href={`/r/${slug}`}>Join</Link>
         </Button>
       </span>
     );
@@ -125,15 +130,11 @@ export function RoomPresenceStatus({
     p.where === "room"
       ? ["bg-mint", `${partnerName} is in the room`, "room"]
       : p.online
-        ? ["bg-mint/60", `${partnerName} is on DUO`, "online"]
-        : ["bg-violet", short ? "Away" : `With ${partnerName}`, "away"];
+        ? ["border-2 border-mint", `${partnerName} is on DUO`, "online"]
+        : ["bg-ink-4", `${partnerName} is away`, "away"];
   return (
-    <span
-      className="flex items-center gap-2 text-sm text-muted-foreground"
-      data-testid={duplicate ? undefined : "room-presence"}
-      data-state={state}
-    >
-      <span className={`size-2 rounded-full ${dot}`} aria-hidden /> {text}
+    <span className="flex items-center gap-2 text-[0.95rem] text-muted-foreground" data-testid="room-presence" data-state={state}>
+      <span className={`size-2.5 shrink-0 rounded-full ${dot}`} aria-hidden /> {text}
     </span>
   );
 }

@@ -41,7 +41,7 @@ export function JoinCodeForm({ className }: { className?: string }) {
           spellCheck={false}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "invite-code-error" : undefined}
-          className="h-12 min-w-0 sm:w-64"
+          className="h-12 min-w-0 rounded-full px-5 sm:w-72"
         />
         <Button type="submit" size="lg" variant="outline" disabled={!value.trim()}>
           <Ticket /> Join

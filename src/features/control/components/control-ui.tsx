@@ -42,10 +42,10 @@ export function OwnerControlLayer() {
         <div
           role="alert"
           data-testid="control-active-banner"
-          className="fixed inset-x-0 top-0 z-[60] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-danger px-4 py-2 text-sm font-semibold text-ink-0 shadow-lg"
+          className="fixed inset-x-0 top-0 z-[60] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-danger px-4 py-2 text-sm font-semibold text-danger-foreground shadow-lg"
         >
           <span className="flex items-center gap-2">
-            <span className="size-2 animate-pulse rounded-full bg-ink-0" aria-hidden />
+            <span className="size-2 animate-pulse rounded-full bg-current" aria-hidden />
             {c.control.phase === "starting"
               ? "Starting remote control…"
               : `Remote control active: ${c.control.phase === "active" ? c.control.peerName : ""} is controlling “${c.sharedTabTitle || "your shared tab"}”`}
@@ -66,9 +66,9 @@ export function OwnerControlLayer() {
       )}
 
       <Dialog open={c.control.phase === "incoming"} onOpenChange={(o) => !o && void c.deny()}>
-        <DialogContent className="z-[65] rounded-[1.75rem] sm:max-w-md" data-testid="control-request-dialog">
+        <DialogContent className="z-[65] sm:max-w-md" data-testid="control-request-dialog">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-2xl">
+            <DialogTitle className="flex items-center gap-2">
               <MousePointer2 className="size-6 text-coral" /> Hand over control?
             </DialogTitle>
             <DialogDescription>
@@ -100,11 +100,11 @@ export function OwnerControlLayer() {
       </Dialog>
 
       <Dialog open={c.awaitingTabPick} onOpenChange={(o) => !o && c.cancelTabPick()}>
-        <DialogContent className="z-[65] rounded-[1.75rem] sm:max-w-md">
+        <DialogContent className="z-[65] sm:max-w-md">
           {c.extension === "connected" ? (
             <>
               <DialogHeader>
-                <DialogTitle className="text-2xl">Pick the tab to share</DialogTitle>
+                <DialogTitle>Pick the tab to share</DialogTitle>
                 <DialogDescription>
                   Remote control works on a single tab you choose, shared through the DUO extension.
                 </DialogDescription>
@@ -126,7 +126,7 @@ export function OwnerControlLayer() {
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle className="text-2xl">Install DUO Control</DialogTitle>
+                <DialogTitle>Install DUO Control</DialogTitle>
                 <DialogDescription>
                   Handing over control needs a small Chrome extension on your computer (the person sharing).
                 </DialogDescription>
@@ -179,7 +179,9 @@ const storeUrl = extensionStoreUrl();
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-coral text-xs font-bold text-ink-0">{n}</span>
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+        {n}
+      </span>
       <span className="flex flex-col">{children}</span>
     </li>
   );
@@ -193,7 +195,7 @@ export function ControllerBar({ ownerName }: { ownerName: string }) {
 
   return (
     <div className="absolute inset-x-0 bottom-3 z-30 flex justify-center px-3" data-testid="controller-bar">
-      <div className="glass flex items-center gap-2 rounded-2xl p-1.5 pl-3 text-sm shadow-xl">
+      <div className="flex items-center gap-2 rounded-full bg-night p-1.5 pl-4 text-sm">
         {c.control.phase === "requesting" ? (
           <>
             <Loader2 className="size-4 animate-spin text-coral" />

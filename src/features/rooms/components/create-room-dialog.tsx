@@ -59,11 +59,11 @@ export function CreateRoomDialog({ trigger }: { trigger?: React.ReactNode }) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="rounded-[1.75rem] sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         {created ? (
           <>
             <DialogHeader>
-              <DialogTitle className="text-2xl">Your room is ready ✨</DialogTitle>
+              <DialogTitle>Your room is ready</DialogTitle>
               <DialogDescription>
                 Send this link to your person. It&apos;s shown only now, so copy it before closing.
               </DialogDescription>
@@ -84,7 +84,7 @@ export function CreateRoomDialog({ trigger }: { trigger?: React.ReactNode }) {
             className="flex flex-col gap-5"
           >
             <DialogHeader>
-              <DialogTitle className="text-2xl">Start a private room</DialogTitle>
+              <DialogTitle>Start a private room</DialogTitle>
               <DialogDescription>Only you and the one person you invite can ever get in.</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2">

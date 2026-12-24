@@ -109,7 +109,7 @@ export function CallStage({
             "h-full min-h-0 w-full max-sm:rounded-none max-sm:ring-0"
           : s === "float"
             ? // Phones: top-right, under the floating header. Larger screens: bottom-right.
-              "absolute top-[calc(env(safe-area-inset-top)+3.75rem)] right-3 z-10 aspect-[3/4] w-28 rounded-2xl shadow-2xl sm:top-auto sm:right-3 sm:bottom-3 sm:aspect-video sm:w-52"
+              "absolute top-[calc(env(safe-area-inset-top)+3.75rem)] right-3 z-10 aspect-[3/4] w-28 rounded-2xl ring-4 ring-night-2 sm:top-auto sm:right-3 sm:bottom-3 sm:aspect-video sm:w-52"
             : "aspect-video w-full",
     );
   const small = (s: Slot) => s === "t1" || s === "t2" || s === "float";

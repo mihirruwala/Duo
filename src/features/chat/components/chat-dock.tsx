@@ -2,21 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Bookmark,
-  ChevronLeft,
-  Images,
-  ListChecks,
-  MessageCircle,
-  Minus,
-  MoveDiagonal2,
-  Palette,
-  PhoneCall,
-  Search,
-  Upload,
-  Video,
-  X,
-} from "lucide-react";
+import { ChevronLeft, MessageCircle, Minus, MoveDiagonal2, Palette, PhoneCall, Search, Upload, Video, X } from "lucide-react";
 import { usePhone } from "@/lib/use-phone";
 import { setPhoneSheet } from "@/features/rooms/phone-room-store";
 import { ListsPanel } from "@/features/lists/components/lists-panel";
@@ -153,12 +139,12 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
         onClick={() => setOpenPersist(true)}
         data-testid="chat-launcher"
         aria-label={chat.unread ? `Open chat, ${chat.unread} unread` : "Open chat"}
-        className="fixed right-4 bottom-24 z-50 flex items-center gap-2 rounded-full bg-cream py-3 pr-5 pl-4 font-bold text-ink-0 shadow-2xl transition-transform hover:scale-105 sm:bottom-6"
+        className="fixed right-4 bottom-24 z-50 flex items-center gap-2 rounded-full bg-paper py-3 pr-5 pl-4 font-bold text-inkwell shadow-xl shadow-ink-0/40 transition-colors hover:bg-paper-2 sm:bottom-6"
       >
         <MessageCircle className="size-5" /> Chat
         {chat.unread > 0 && (
           <span
-            className="grid min-w-6 place-items-center rounded-full bg-coral px-1.5 text-xs text-ink-0"
+            className="grid min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground"
             data-testid="unread-badge"
           >
             {chat.unread > 99 ? "99+" : chat.unread}
@@ -193,16 +179,17 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
             setTab("chat");
           }
         }}
+        data-chat-panel=""
         data-docked={inCall ? "" : undefined}
         data-room-screen={roomScreen ? "" : undefined}
         className={cn(
-          roomScreen && "!z-40 !bg-background !backdrop-blur-none",
-          "glass fixed inset-0 z-50 flex flex-col overflow-hidden shadow-2xl sm:inset-auto sm:right-4 sm:bottom-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[calc(100vw-2rem)] sm:rounded-[1.75rem] sm:[height:var(--dock-h)] sm:[width:var(--dock-w)]",
+          roomScreen && "!z-40 !bg-background",
+          "fixed inset-0 z-50 flex flex-col overflow-hidden bg-ink-1 sm:inset-auto sm:right-4 sm:bottom-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[calc(100vw-2rem)] sm:rounded-[1.75rem] sm:[height:var(--dock-h)] sm:[width:var(--dock-w)]",
           // Docked beside the call on wide screens: full height, fixed width, flush to the edge.
           // Mid-size screens: float, but end above the call's control bar.
           inCall && "sm:bottom-24 sm:max-h-[calc(100dvh-7.5rem)]",
           inCall &&
-            "lg:top-0 lg:right-0 lg:bottom-0 lg:max-h-none lg:rounded-none lg:border-y-0 lg:border-r-0 lg:bg-ink-1 lg:shadow-none lg:backdrop-blur-none lg:[height:100dvh] lg:[width:var(--dock-docked)]",
+            "lg:top-0 lg:right-0 lg:bottom-0 lg:max-h-none lg:rounded-none lg:bg-night lg:[height:100dvh] lg:[width:var(--dock-docked)]",
         )}
         style={
           {
@@ -231,7 +218,7 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
         ) : (
           <header
             className={cn(
-              "flex items-center gap-2 border-b border-border px-4 pt-3 pb-2 max-sm:pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:pl-9",
+              "flex items-center gap-2 px-4 pt-3 pb-2 max-sm:pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:pl-9",
               inCall && "lg:pl-4",
             )}
           >
@@ -240,7 +227,7 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
                 <DuoAvatar name={chat.partner.name} hue={chat.partner.hue} size="sm" />
                 <span
                   className={cn(
-                    "absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-ink-2",
+                    "absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-ink-1",
                     chat.partnerOnline ? "bg-mint" : "bg-ink-4",
                   )}
                   role="img"
@@ -251,7 +238,9 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
               </span>
             ) : null}
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-bold">{chat.partner?.name ?? "Chat"}</span>
+              <span className="block truncate font-display text-xl leading-tight font-extrabold">
+                {chat.partner?.name ?? "Chat"}
+              </span>
               <span className="block text-xs text-muted-foreground">
                 {!chat.connected ? "Connecting…" : chat.partnerTyping ? "typing…" : chat.partnerOnline ? "Online" : "Away"}
               </span>
@@ -270,21 +259,21 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
 
         <div
           className={cn(
-            "flex gap-0.5 overflow-x-auto border-b border-border px-2 py-1.5",
+            "flex gap-0.5 overflow-x-auto px-2 py-1.5",
             // Phones: an iOS-style segmented control.
-            "max-sm:mx-3 max-sm:my-2 max-sm:grid max-sm:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] max-sm:rounded-xl max-sm:border-0 max-sm:bg-ink-1 max-sm:p-0.5",
+            "max-sm:mx-3 max-sm:my-2 max-sm:grid max-sm:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] max-sm:rounded-xl max-sm:border-0 max-sm:bg-ink-1 max-sm:p-1",
           )}
         >
           {/* Only the tabs are the tab list; search and the room look sit beside it (display: contents keeps the layout). */}
           <div role="tablist" aria-label="Chat sections" className="contents">
             {(
               [
-                ["chat", "Chat", MessageCircle],
-                ["media", "Media", Images],
-                ["moments", "Moments", Bookmark],
-                ["lists", "Lists", ListChecks],
+                ["chat", "Chat"],
+                ["media", "Media"],
+                ["moments", "Moments"],
+                ["lists", "Lists"],
               ] as const
-            ).map(([id, label, Icon]) => (
+            ).map(([id, label]) => (
               <button
                 key={id}
                 role="tab"
@@ -296,12 +285,12 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
                   setJumpTo(null);
                 }}
                 className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors",
+                  "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
                   "max-sm:justify-center max-sm:rounded-[0.6rem] max-sm:px-1 max-sm:text-[13px]",
-                  tab === id ? "bg-ink-3 text-foreground max-sm:shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  tab === id ? "bg-ink-3 text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon className="size-4 max-sm:hidden" /> {label}
+                {label}
               </button>
             ))}
           </div>
@@ -359,7 +348,7 @@ export function ChatDock({ roomId, roomName, gifsEnabled }: { roomId: string; ro
         {tab === "lists" && <ListsPanel />}
 
         {dragging && (
-          <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-3xl border-2 border-dashed border-coral bg-ink-1/80 text-coral">
+          <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-3xl border-2 border-dashed border-coral bg-ink-1/95 text-coral">
             <span className="flex flex-col items-center gap-2 font-bold">
               <Upload className="size-8" /> Drop to send
             </span>
@@ -389,12 +378,12 @@ function PhoneRoomBar({ roomName }: { roomName: string }) {
               ? "Away"
               : "Waiting for your person to join";
   return (
-    <header className="flex items-center gap-1 border-b border-border/60 bg-ink-1/80 px-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] pb-1.5 backdrop-blur-xl">
+    <header className="flex items-center gap-1 bg-ink-1 px-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] pb-1.5">
       <Link
         href="/home"
         transitionTypes={["nav-back"]}
         aria-label="All rooms"
-        className="grid size-11 shrink-0 place-items-center text-coral"
+        className="grid size-11 shrink-0 place-items-center text-foreground"
       >
         <ChevronLeft className="size-7" strokeWidth={2.4} />
       </Link>
@@ -421,7 +410,9 @@ function PhoneRoomBar({ roomName }: { roomName: string }) {
           </span>
         )}
         <span className="min-w-0">
-          <span className="block truncate text-[17px] leading-tight font-bold">{chat.partner?.name ?? roomName}</span>
+          <span className="block truncate font-display text-xl leading-tight font-extrabold">
+            {chat.partner?.name ?? roomName}
+          </span>
           <span className={cn("block truncate text-xs", p.inCall ? "font-semibold text-coral" : "text-muted-foreground")}>
             {chat.partner ? `${roomName} · ${status}` : status}
           </span>
@@ -432,7 +423,7 @@ function PhoneRoomBar({ roomName }: { roomName: string }) {
           type="button"
           onClick={() => setPhoneSheet("call")}
           data-testid="phone-call-button"
-          className="mr-1.5 flex shrink-0 items-center gap-1.5 rounded-full bg-mint px-3.5 py-2 text-sm font-bold text-ink-0 active:scale-95"
+          className="mr-1.5 flex shrink-0 items-center gap-1.5 rounded-full bg-butter px-4 py-2.5 text-sm font-bold text-inkwell active:scale-95"
         >
           <PhoneCall className="size-4" /> Join
         </button>
@@ -442,9 +433,9 @@ function PhoneRoomBar({ roomName }: { roomName: string }) {
           onClick={() => setPhoneSheet("call")}
           aria-label="Start a video call"
           data-testid="phone-call-button"
-          className="grid size-11 shrink-0 place-items-center text-coral active:scale-95"
+          className="grid mr-1 size-11 shrink-0 place-items-center rounded-full bg-butter text-inkwell active:scale-95"
         >
-          <Video className="size-6" />
+          <Video className="size-5" />
         </button>
       )}
     </header>

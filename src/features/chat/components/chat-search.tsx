@@ -38,8 +38,8 @@ export function ChatSearch({ onPick, onClose }: { onPick: (id: string) => void; 
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="chat-search">
-      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <label className="flex h-10 flex-1 items-center gap-2 rounded-xl bg-ink-1 px-3 focus-within:ring-2 focus-within:ring-coral/60">
+      <div className="flex items-center gap-2 px-3 py-2">
+        <label className="flex h-10 flex-1 items-center gap-2 rounded-full bg-ink-3 px-4 focus-within:ring-2 focus-within:ring-ring">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
             ref={inputRef}
@@ -130,7 +130,7 @@ export function Highlighted({ text, query }: { text: string; query: string }) {
     }
     if (j > i) parts.push(shown.slice(i, j));
     parts.push(
-      <mark key={k++} className="rounded bg-coral/30 px-0.5 text-foreground">
+      <mark key={k++} className="rounded bg-butter px-0.5 text-inkwell">
         {shown.slice(j, j + needle.length)}
       </mark>,
     );

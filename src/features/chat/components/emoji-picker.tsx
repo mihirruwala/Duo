@@ -28,7 +28,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
           aria-label="Search emoji"
           placeholder="Search emoji"
           ref={searchRef}
-          className="h-9 min-w-0 flex-1 rounded-xl border border-input bg-ink-1/70 px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="h-9 min-w-0 flex-1 rounded-xl border border-input bg-ink-2 px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
         />
         <Picker.SkinToneSelector
           aria-label="Skin tone"
@@ -46,10 +46,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
           className="pb-1 select-none"
           components={{
             CategoryHeader: ({ category, ...props }) => (
-              <div
-                {...props}
-                className="bg-popover px-1 pt-2 pb-1 text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase"
-              >
+              <div {...props} className="bg-popover px-1 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
                 {category.label}
               </div>
             ),

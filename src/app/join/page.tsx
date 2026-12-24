@@ -12,11 +12,15 @@ export default async function JoinPage() {
   if (!isConfigured()) return <SetupRequired />;
   const { user } = await getCurrentUser();
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10">
-      <Link href="/" aria-label="DUO home">
-        <Wordmark />
-      </Link>
-      <div className="surface w-full max-w-md rounded-[2rem] p-6 sm:p-8">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-6 bg-night px-4 py-10 text-paper lg:items-end lg:px-[7vw]">
+      <div
+        aria-hidden
+        className="fixed inset-0 -z-10 bg-[url(/story/room.webp)] bg-[length:210%] bg-bottom bg-no-repeat sm:bg-[length:150%] lg:bg-[length:66vw] lg:bg-[position:-1vw_60%]"
+      />
+      <div className="w-full max-w-md rounded-[1.75rem] bg-night-2 p-6 sm:p-8">
+        <Link href="/" aria-label="DUO home" className="mb-7 inline-block">
+          <Wordmark />
+        </Link>
         <RedeemInvite signedIn={Boolean(user)} />
       </div>
     </main>

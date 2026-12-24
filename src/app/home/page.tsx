@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, ChevronRight, Hourglass, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { PhoneLargeTitle, PhoneTabBar } from "@/components/duo/phone-tab-bar";
 import { PageSlide } from "@/components/duo/page-slide";
 import { PullToRefresh } from "@/components/duo/pull-to-refresh";
@@ -9,14 +9,13 @@ import { AppHeader } from "@/components/duo/app-header";
 import { SetupRequired } from "@/components/duo/setup-required";
 import { CreateRoomDialog } from "@/features/rooms/components/create-room-dialog";
 import { JoinCodeForm } from "@/features/rooms/components/join-code-form";
-import { AlertsControl, HomePresence, RoomPresenceStatus } from "@/features/presence/components/home-presence";
-import { Ambient, Kicker } from "@/components/duo/ambient";
-import { DuoAvatar } from "@/components/duo/avatar";
+import { AlertsControl, HomePresence, PresenceStill, RoomPresenceStatus } from "@/features/presence/components/home-presence";
+import { DuoAvatar, EmptySeat } from "@/components/duo/avatar";
+import { RoomStill } from "@/components/duo/room-still";
 import { LocalDayTime } from "@/components/duo/local-time";
 import { NewInviteButton } from "@/features/rooms/components/new-invite-button";
 import { getMyProfile, listMyRooms, type RoomWithMembers } from "@/features/rooms/server/queries";
 import { isConfigured } from "@/lib/env";
-import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your rooms" };
@@ -29,10 +28,13 @@ export default async function HomePage() {
   const [profile, rooms] = await Promise.all([getMyProfile(supabase, user.id), listMyRooms(supabase)]);
   const name = profile?.display_name ?? "You";
 
+  // The room you share with someone comes first; a room still waiting for its second person doesn't take the big spot.
+  const main = rooms.find((r) => r.members.length > 1) ?? rooms[0];
+  const others = rooms.filter((r) => r !== main);
+
   return (
     <PageSlide>
-      <div className="relative isolate flex min-h-dvh flex-col max-sm:pb-28">
-        <Ambient />
+      <div className="flex min-h-dvh flex-col bg-background max-sm:pb-28">
         <div className="max-sm:hidden">
           <AppHeader name={name} hue={profile?.avatar_hue ?? 20} />
         </div>
@@ -44,7 +46,7 @@ export default async function HomePage() {
                 <button
                   type="button"
                   aria-label="New room"
-                  className="mb-1.5 grid size-10 place-items-center rounded-full bg-coral text-ink-0 active:scale-95"
+                  className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95"
                 >
                   <Plus className="size-5" strokeWidth={2.6} />
                 </button>
@@ -53,31 +55,21 @@ export default async function HomePage() {
           }
         />
         <PullToRefresh>
-          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 pt-4 pb-16 max-sm:gap-8 max-sm:px-0 max-sm:pt-2 max-sm:pb-4 sm:px-6">
-            {/* Phones: the invite box sits under the list; the greeting and buttons are desktop-only. */}
-            <section className="flex flex-col justify-between gap-6 max-sm:order-last max-sm:px-4 md:flex-row md:items-end">
-              <div className="max-sm:hidden">
-                <Kicker>
+          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-4 pb-16 max-sm:pt-0 max-sm:pb-4 sm:px-6">
+            <div className="flex items-end justify-between gap-6 max-sm:hidden">
+              <div>
+                <h1 className="app-title">Hey {name}.</h1>
+                <p className="mt-3 text-lg text-muted-foreground">
                   <LocalDayTime />
-                </Kicker>
-                <h1 className="mt-4 font-display text-[clamp(3rem,6.5vw,5.75rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-                  Hey <span className="text-gradient">{name}.</span>
-                </h1>
-                <p className="mt-4 max-w-md text-lg text-cream/65">Pick up where you left off, or open a new space.</p>
-                <div className="mt-4">
-                  <AlertsControl />
-                </div>
+                </p>
               </div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-white/10 sm:bg-black/25 sm:p-1.5 sm:pl-2 sm:backdrop-blur-xl">
-                <p className="px-1 text-[13px] font-semibold text-muted-foreground uppercase sm:hidden">Have an invite?</p>
-                <JoinCodeForm />
-                <span className="max-sm:hidden">
-                  <CreateRoomDialog />
-                </span>
+              <div className="flex items-center gap-2">
+                <AlertsControl />
+                <CreateRoomDialog />
               </div>
-            </section>
+            </div>
 
-            {rooms.length === 0 ? (
+            {!main ? (
               <EmptyState />
             ) : (
               <HomePresence
@@ -89,23 +81,22 @@ export default async function HomePage() {
                   partnerName: r.members.find((m) => m.userId !== user.id)?.displayName ?? null,
                 }))}
               >
-                <div className="-mb-6 grid grid-cols-[3.5rem_minmax(0,1fr)_13rem_15rem_3.25rem] items-end gap-6 px-2 pb-3 max-lg:grid-cols-[3rem_minmax(0,1fr)_13rem_3.25rem] max-sm:hidden">
-                  <Kicker>No.</Kicker>
-                  <Kicker>Your rooms · {rooms.length}</Kicker>
-                  <Kicker>With</Kicker>
-                  <Kicker className="max-lg:hidden">Right now</Kicker>
-                  <span />
-                </div>
-                <ul
-                  className="max-sm:mx-4 max-sm:divide-y max-sm:divide-white/6 max-sm:overflow-hidden max-sm:rounded-2xl max-sm:bg-ink-2/80 max-sm:backdrop-blur sm:border-b sm:border-white/10"
-                  aria-label="Your rooms"
-                >
-                  {rooms.map((room, i) => (
-                    <RoomCard key={room.id} room={room} myId={user.id} index={i + 1} />
+                <ul className="grid gap-4 sm:mt-2 sm:grid-cols-2" aria-label="Your rooms">
+                  <MainRoom room={main} myId={user.id} />
+                  {others.map((room) => (
+                    <RoomCard key={room.id} room={room} myId={user.id} />
                   ))}
                 </ul>
               </HomePresence>
             )}
+
+            <section className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+              <div>
+                <h2 className="text-2xl font-extrabold">Have an invite?</h2>
+                <p className="text-muted-foreground">Paste the link or code your person sent you.</p>
+              </div>
+              <JoinCodeForm />
+            </section>
           </main>
         </PullToRefresh>
         <PhoneTabBar />
@@ -114,106 +105,126 @@ export default async function HomePage() {
   );
 }
 
-function RoomCard({ room, myId, index }: { room: RoomWithMembers; myId: string; index: number }) {
+function describe(room: RoomWithMembers, myId: string) {
   const partner = room.members.find((m) => m.userId !== myId);
-  const isHost = room.host_id === myId;
   const inviteLive = room.has_open_invite && room.invite_expires_at && new Date(room.invite_expires_at) > new Date();
-  // Shown under the name on phones and mid-size screens; the wide layout has its own column (below).
-  const status = partner ? (
-    <RoomPresenceStatus roomId={room.id} slug={room.slug} partnerName={partner.displayName} duplicate />
-  ) : (
-    <p className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Hourglass className="size-4 text-sun" aria-hidden />
-      {inviteLive ? "Invite sent, waiting" : "Invite expired"}
-    </p>
-  );
+  return {
+    partner,
+    canInvite: !partner && room.host_id === myId,
+    status: partner ? (
+      <RoomPresenceStatus roomId={room.id} slug={room.slug} partnerName={partner.displayName} />
+    ) : (
+      <p className="text-[0.95rem] text-muted-foreground">
+        {inviteLive ? "Invite sent. Nobody has used it yet." : "The invite has expired."}
+      </p>
+    ),
+  };
+}
 
+function RoomLink({ room }: { room: RoomWithMembers }) {
   return (
-    <li
-      className={cn(
-        // Desktop: an editorial index row. Hover washes it with the brand gradient and nudges the name.
-        "group relative isolate grid grid-cols-[3.5rem_minmax(0,1fr)_13rem_15rem_3.25rem] items-center gap-6 border-t border-white/10 px-2 py-7 max-lg:grid-cols-[3rem_minmax(0,1fr)_13rem_3.25rem]",
-        "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-[linear-gradient(90deg,oklch(0.74_0.165_30/14%),oklch(0.72_0.15_292/8%)_60%,transparent)] before:transition-transform before:duration-500 before:ease-[cubic-bezier(.2,.9,.3,1)] hover:before:scale-x-100 focus-within:before:scale-x-100",
-        // Phones: a list row (who's in it, the room, live status, a chevron); the whole row opens it.
-        "max-sm:flex max-sm:gap-3 max-sm:border-t-0 max-sm:px-4 max-sm:py-3 max-sm:before:hidden max-sm:active:bg-white/5",
-      )}
-      data-testid="room-card"
+    <Link
+      href={`/r/${room.slug}`}
+      transitionTypes={["nav-forward"]}
+      className="absolute inset-0 rounded-[1.75rem] focus-visible:outline-3 focus-visible:outline-offset-4"
     >
-      <span
-        className="font-mono text-sm text-cream/45 tabular-nums transition-colors group-hover:text-coral max-sm:hidden"
-        aria-hidden
-      >
-        {String(index).padStart(2, "0")}
-      </span>
+      <span className="sr-only">Enter {room.name}</span>
+    </Link>
+  );
+}
 
-      {/* Phones lead with your person's avatar. */}
-      <span className="shrink-0 sm:hidden" aria-hidden>
+/** The room you're most likely here for: the 3D room itself, showing where your person is, with its name on a card. */
+function MainRoom({ room, myId }: { room: RoomWithMembers; myId: string }) {
+  const { partner, status, canInvite } = describe(room, myId);
+  return (
+    <li className="group relative sm:col-span-2" data-testid="room-card">
+      <PresenceStill
+        roomId={room.id}
+        joined={!!partner}
+        sizes="(min-width: 72rem) 69rem, 100vw"
+        className="mx-auto aspect-[1600/600] w-full object-contain object-bottom sm:max-h-[42dvh] max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:max-w-none"
+        priority
+      />
+      <div className="paper relative mt-4 flex items-center gap-4 rounded-[1.75rem] bg-paper p-4 pl-5 sm:gap-5 sm:p-5 sm:pl-6">
         {partner ? (
-          <DuoAvatar name={partner.displayName} hue={partner.avatarHue} size="md" />
+          <DuoAvatar name={partner.displayName} hue={partner.avatarHue} size="lg" className="max-sm:size-12" />
         ) : (
-          <span className="grid size-10 place-items-center rounded-full border-2 border-dashed border-ink-4 text-muted-foreground">
-            ?
+          <EmptySeat className="size-14 max-sm:size-12" />
+        )}
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-[clamp(1.6rem,3vw,2.4rem)] leading-none font-extrabold">{room.name}</h2>
+          <div className="mt-1.5">{status}</div>
+          {canInvite && (
+            <span className="relative z-[1] mt-3 inline-block sm:hidden">
+              <NewInviteButton roomId={room.id} />
+            </span>
+          )}
+        </div>
+        {canInvite && (
+          <span className="relative z-[1] max-sm:hidden">
+            <NewInviteButton roomId={room.id} size="lg" />
           </span>
         )}
-      </span>
+        <span
+          className="grid size-12 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground transition-colors group-hover:bg-primary-hover sm:flex sm:w-auto sm:gap-2 sm:px-6"
+          aria-hidden
+        >
+          <span className="max-sm:hidden">Open room</span> <ArrowRight className="size-5 sm:size-4" />
+        </span>
+      </div>
+      <RoomLink room={room} />
+    </li>
+  );
+}
 
-      <div className="min-w-0 max-sm:flex-1">
-        <h2 className="truncate font-display text-[clamp(1.75rem,3.1vw,2.75rem)] leading-[1.05] font-extrabold tracking-[-0.035em] transition-transform duration-500 ease-[cubic-bezier(.2,.9,.3,1)] group-hover:translate-x-2 max-sm:text-[17px] max-sm:leading-snug max-sm:font-bold max-sm:tracking-normal max-sm:group-hover:translate-x-0">
-          {room.name}
-        </h2>
-        {/* Phones and mid-size screens: status sits under the name. */}
-        <div className="mt-1 lg:hidden">{status}</div>
-        {isHost && !partner && (
-          <span className="relative z-[1] mt-2 inline-block">
+/** Every other room: a smaller card with its own small picture. */
+function RoomCard({ room, myId }: { room: RoomWithMembers; myId: string }) {
+  const { partner, status, canInvite } = describe(room, myId);
+  return (
+    <li
+      className="group paper relative flex items-stretch gap-4 rounded-[1.75rem] bg-paper p-2.5 transition-colors active:bg-paper-2"
+      data-testid="room-card"
+    >
+      <span className="relative block w-32 shrink-0 overflow-hidden rounded-[1.25rem] bg-night sm:w-52">
+        <PresenceStill
+          roomId={room.id}
+          joined={!!partner}
+          sizes="24rem"
+          className="absolute inset-0 size-full object-contain p-2.5"
+        />
+      </span>
+      <div className="flex min-h-24 min-w-0 flex-1 flex-col justify-center py-1 pr-3">
+        <h2 className="truncate text-2xl leading-none font-extrabold">{room.name}</h2>
+        <div className="mt-1.5">{status}</div>
+        {canInvite && (
+          <span className="relative z-[1] mt-2 w-fit">
             <NewInviteButton roomId={room.id} />
           </span>
         )}
       </div>
-
-      <span className="flex min-w-0 items-center gap-2.5 max-sm:hidden">
-        {partner ? (
-          <>
-            <DuoAvatar name={partner.displayName} hue={partner.avatarHue} size="sm" />
-            <span className="truncate text-[15px] text-cream/80">{partner.displayName}</span>
-          </>
-        ) : (
-          <span className="text-sm text-muted-foreground">Nobody yet</span>
-        )}
-      </span>
-
-      <div className="min-w-0 max-lg:hidden">
-        {partner ? <RoomPresenceStatus roomId={room.id} slug={room.slug} partnerName={partner.displayName} short /> : status}
-      </div>
-
-      <Link
-        href={`/r/${room.slug}`}
-        transitionTypes={["nav-forward"]}
-        className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-coral max-sm:rounded-none"
-      >
-        <span className="sr-only">Enter {room.name}</span>
-      </Link>
-      <span
-        className="pointer-events-none grid size-11 place-items-center justify-self-end rounded-full border border-white/15 text-cream transition-[background-color,color,transform,border-color] duration-300 group-hover:-rotate-45 group-hover:border-cream group-hover:bg-cream group-hover:text-ink-0 max-sm:hidden"
-        aria-hidden
-      >
-        <ArrowRight className="size-5" />
-      </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-foreground sm:hidden" aria-hidden />
+      <RoomLink room={room} />
     </li>
   );
 }
 
 function EmptyState() {
   return (
-    <div className="surface flex flex-col items-center gap-4 rounded-[2rem] px-6 py-16 text-center max-sm:mx-4 max-sm:py-12">
-      <div className="text-5xl" aria-hidden>
-        🛋️
+    <div className="flex flex-col gap-6 sm:mt-4">
+      <RoomStill
+        state="waiting"
+        priority
+        sizes="(min-width: 72rem) 69rem, 100vw"
+        className="aspect-[1600/600] w-full object-contain object-bottom sm:max-h-[42dvh]"
+      />
+      <div className="paper flex flex-col items-start gap-5 rounded-[1.75rem] bg-paper p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div>
+          <h2 className="text-4xl leading-none font-extrabold">Your half is ready</h2>
+          <p className="mt-2 max-w-md text-muted-foreground">
+            Make a room, then send the invite link to your person. The other half is theirs.
+          </p>
+        </div>
+        <CreateRoomDialog />
       </div>
-      <h2 className="text-2xl font-bold">No rooms yet</h2>
-      <p className="max-w-sm text-muted-foreground">
-        Create a room and send the invite link to your person, or paste a link someone sent you.
-      </p>
-      <CreateRoomDialog />
     </div>
   );
 }

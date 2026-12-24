@@ -90,14 +90,18 @@ function PipContent({ notice }: { notice: PipNotice | null }) {
           </div>
         )}
         {remote && (
-          <span className="absolute bottom-2 left-2 rounded-full bg-black/50 px-2 py-0.5 text-xs font-semibold">
+          <span className="absolute bottom-2 left-2 rounded-full bg-night-2 px-2 py-0.5 text-xs font-semibold">
             {remote.participant.name}
           </span>
         )}
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-2xl bg-sun px-3 py-2 text-ink-0" role="alert" data-testid="pip-notice">
+        <div
+          className="flex items-center gap-2 rounded-2xl bg-butter px-3 py-2 text-inkwell"
+          role="alert"
+          data-testid="pip-notice"
+        >
           <Pause className="size-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 text-xs leading-tight font-bold">{notice.text}</span>
           <button
@@ -111,7 +115,7 @@ function PipContent({ notice }: { notice: PipNotice | null }) {
       )}
 
       {ownerActive ? (
-        <div className="flex items-center gap-2 rounded-2xl bg-danger px-3 py-2 text-ink-0" role="alert">
+        <div className="flex items-center gap-2 rounded-2xl bg-danger px-3 py-2 text-danger-foreground" role="alert">
           <span className="min-w-0 flex-1 text-xs leading-tight font-bold">
             {c.control.phase === "active" ? c.control.peerName : ""} is controlling
             <span className="block font-semibold tabular-nums opacity-80">
@@ -128,7 +132,7 @@ function PipContent({ notice }: { notice: PipNotice | null }) {
           </button>
         </div>
       ) : c.control.phase === "incoming" ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-coral/50 bg-coral/15 px-3 py-2" role="alert">
+        <div className="flex items-center gap-2 rounded-2xl bg-night-3 px-3 py-2" role="alert">
           <span className="min-w-0 flex-1 text-xs font-bold">{c.control.controllerName} wants control</span>
           <button
             type="button"
@@ -140,7 +144,7 @@ function PipContent({ notice }: { notice: PipNotice | null }) {
           <button
             type="button"
             onClick={() => void c.approve()}
-            className="rounded-xl bg-coral px-3 py-1.5 text-xs font-bold text-ink-0"
+            className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground"
             data-testid="pip-approve"
           >
             Approve
@@ -185,7 +189,7 @@ function PipButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`grid size-10 place-items-center rounded-xl [&_svg]:size-5 ${off ? "bg-danger/90 text-ink-0" : "bg-ink-3 text-foreground hover:bg-ink-4"}`}
+      className={`grid size-10 place-items-center rounded-full [&_svg]:size-5 ${off ? "bg-danger text-danger-foreground" : "bg-ink-3 text-foreground hover:bg-ink-4"}`}
     >
       {children}
     </button>

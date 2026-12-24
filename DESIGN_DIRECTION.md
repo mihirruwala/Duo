@@ -1,4 +1,4 @@
-# DUO landing page: Two cans and a string
+# DUO: Two cans and a string
 
 One 3D scene stays on screen while the page scrolls. It tells one story: two halves of a room joined by a tin-can
 phone, pulled 12,488 km apart, then pushed together into the room that DUO is.
@@ -33,6 +33,20 @@ and ends up pinned to the shared board.
 - No native date picker. The calendar is DUO's own, and it marks the day Toronto changes its clocks.
 - Every product claim is checked against the code. Calls are end-to-end encrypted by default; chat is not, and the page says so.
 - Reduced motion: the scene jumps to each chapter and nothing loops. No WebGL: `public/story/room.webp` is shown.
+
+## Inside the app
+
+- Two surfaces. Wine is the night around the room; cream paper holds what you read and act on (cards, dialogs, menus,
+  phone sheets). Put `.paper` on an element and everything inside it turns to ink on cream. The tokens are at the top of
+  `src/app/globals.css`; components never name a surface themselves.
+- The picture is the status. `src/components/duo/room-still.tsx` shows one room when your person is here, two rooms on a
+  string when they are on DUO, a dark half when they are away, and a dashed outline when the seat is free. The words next
+  to it always say the same thing.
+- People are cushions: a rounded square in their own colour. With the camera off, it has eyes.
+- One butter button per card, for the main action. In a call, butter means "on" and tomato means "off" or "leave".
+- In chat, your bubbles take the room's accent (tomato by default) and theirs are winter blue.
+- No blur, glow, gradient text or small uppercase labels. Names over video sit on solid wine chips.
+- With the chat open on a wide screen, the room page moves over so the chat never covers Join.
 
 ## Where things are
 

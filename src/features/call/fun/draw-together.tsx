@@ -193,7 +193,7 @@ export function DrawTogetherOverlay({ draw }: { draw: DrawTogether }) {
         }}
       />
       <div
-        className="absolute top-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] left-1/2 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-2xl border border-border bg-popover/95 p-1.5 shadow-xl backdrop-blur"
+        className="absolute top-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] left-1/2 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 paper rounded-2xl bg-paper p-2"
         role="toolbar"
         aria-label="Drawing tools"
       >
@@ -247,7 +247,7 @@ export function DrawTogetherOverlay({ draw }: { draw: DrawTogether }) {
         <button
           type="button"
           onClick={draw.close}
-          className="ml-1 flex h-7 items-center gap-1 rounded-lg bg-coral px-2.5 text-xs font-semibold text-ink-0"
+          className="ml-1 flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground"
         >
           <Check className="size-3.5" /> Done
         </button>

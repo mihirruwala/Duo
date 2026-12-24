@@ -48,7 +48,7 @@ import { CallFunOverlay, useCallFun } from "../fun/call-fun";
 import { DrawTogetherOverlay, useDrawTogether } from "../fun/draw-together";
 import { beginCallSummary } from "../call-summary";
 import { JoinMoment } from "./join-moment";
-import { Ambient } from "@/components/duo/ambient";
+import { RoomStill } from "@/components/duo/room-still";
 import { CallPip, pipSupported, useCallPip } from "../pip/call-pip";
 import { CallControls } from "./call-controls";
 import { CallStage, useCallPin, type StageContent } from "./call-stage";
@@ -236,13 +236,12 @@ export function MeetingRoom({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-40 isolate flex flex-col bg-[oklch(0.13_0.02_300)] transition-[padding] duration-200",
+        "fixed inset-0 z-40 isolate flex flex-col bg-night-2 transition-[padding] duration-200",
         // Make room for the chat docked on the right (DOCKED_WIDTH in dock-store.ts).
         dock.open && "lg:pr-[380px]",
       )}
       data-testid="meeting-room"
     >
-      <Ambient intensity={0.7} className="absolute" />
       {room ? (
         <RoomContext.Provider value={room}>
           <ControlProvider roomId={roomId}>
@@ -254,7 +253,7 @@ export function MeetingRoom({
       ) : (
         <div className="grid flex-1 place-items-center" role="status">
           <span className="flex items-center gap-3 text-lg font-semibold">
-            <Loader2 className="size-5 animate-spin text-coral" /> {rejoining ? "Reconnecting to" : "Joining"} {roomName}…
+            <Loader2 className="size-5 animate-spin text-butter" /> {rejoining ? "Reconnecting to" : "Joining"} {roomName}…
           </span>
         </div>
       )}
@@ -530,14 +529,14 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
     <>
       <div
         className={cn(
-          "max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:z-20 max-sm:bg-gradient-to-b max-sm:from-black/60 max-sm:to-transparent max-sm:pt-[env(safe-area-inset-top)] max-sm:pb-4",
+          "max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:z-20 max-sm:pt-[env(safe-area-inset-top)] max-sm:pb-4",
           chromeClass,
         )}
       >
         <header className="flex items-center gap-3 px-4 pt-4 max-sm:pt-2 sm:px-6">
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2 max-sm:rounded-full max-sm:bg-night-2 max-sm:px-3.5 max-sm:py-1.5">
             <Lock className="size-4 shrink-0 text-mint" aria-hidden />
-            <h1 className="truncate font-display text-xl font-extrabold tracking-[-0.02em]">{roomName}</h1>
+            <h1 className="truncate text-xl font-extrabold sm:text-2xl">{roomName}</h1>
           </span>
           <EncryptionBadge />
           {remote && <PartnerModeChip mode={hangout.partnerMode} name={remote.name || partnerName || "Your person"} />}
@@ -561,7 +560,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
               "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
               !pipSupported() && "ml-auto",
               "max-sm:ml-auto",
-              reconnecting ? "bg-sun/15 text-sun" : "bg-mint/10 text-mint max-sm:sr-only",
+              reconnecting ? "bg-sun/15 text-sun" : "text-mint max-sm:sr-only",
             )}
           >
             {reconnecting ? <Loader2 className="size-3.5 animate-spin" /> : <span className="size-2 rounded-full bg-mint" />}
@@ -572,7 +571,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
         {reconnecting && (
           <div
             role="alert"
-            className="mx-4 mt-3 flex items-center gap-2 rounded-2xl border border-sun/30 bg-sun/10 px-4 py-2 text-sm text-sun sm:mx-6"
+            className="mx-4 mt-3 flex items-center gap-2 rounded-2xl bg-butter px-4 py-2.5 text-sm font-semibold text-inkwell sm:mx-6"
           >
             <WifiOff className="size-4" /> Your connection dropped. Reconnecting automatically, hang tight.
           </div>
@@ -585,7 +584,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
         )}
 
         {!canPlayAudio && (
-          <div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-2xl border border-border bg-ink-2 px-4 py-2 text-sm sm:mx-6">
+          <div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-2xl bg-night-3 px-4 py-2 text-sm sm:mx-6">
             <span>Your browser paused call audio.</span>
             <Button size="sm" onClick={() => void startAudio()}>
               <Volume2 /> Turn on sound
@@ -614,7 +613,7 @@ function CallLayout({ roomName, partnerName, onLeave }: { roomName: string; part
 
       <footer
         className={cn(
-          "flex justify-center px-4 pb-5 max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:bg-gradient-to-t max-sm:from-black/50 max-sm:to-transparent max-sm:pt-10 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]",
+          "flex justify-center px-4 pb-5 max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:pt-10 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]",
           chromeClass,
         )}
       >
@@ -709,13 +708,15 @@ function WaitingTile({ partnerName, left }: { partnerName: string | null; left: 
   return (
     <div
       data-testid="waiting-tile"
-      className="grid aspect-video w-full place-items-center rounded-[1.75rem] border-2 border-dashed border-ink-4 bg-ink-1/60 p-6 text-center max-sm:mx-auto max-sm:w-[calc(100%-2rem)]"
+      className="flex aspect-video w-full flex-col justify-end gap-4 overflow-hidden rounded-[1.75rem] bg-night p-6 text-center max-sm:mx-auto max-sm:w-[calc(100%-2rem)]"
     >
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-4xl" aria-hidden>
-          {left ? "👋" : "⏳"}
-        </span>
-        <p className="font-bold" role="status">
+      <RoomStill
+        state={left ? "away" : "waiting"}
+        sizes="(min-width: 48rem) 50vw, 100vw"
+        className="min-h-0 w-full flex-1 object-contain object-bottom"
+      />
+      <div className="flex shrink-0 flex-col items-center gap-1">
+        <p className="font-display text-2xl leading-tight font-extrabold" role="status">
           {left ? `${partnerName ?? "Your person"} left the call` : `Waiting for ${partnerName ?? "your person"} to join…`}
         </p>
         <p className="text-sm text-muted-foreground">
@@ -743,7 +744,7 @@ function RemoteEncrypted({ participant }: { participant: RemoteParticipant }) {
 function Badge() {
   return (
     <span
-      className="hidden items-center gap-1 rounded-full bg-mint/10 px-2.5 py-1 text-xs font-semibold text-mint sm:flex"
+      className="hidden items-center gap-1 px-1 text-sm font-semibold text-mint sm:flex"
       title="Audio and video are encrypted on your devices; DUO's media server only relays ciphertext."
       data-testid="e2ee-badge"
     >

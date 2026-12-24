@@ -53,10 +53,10 @@ function Control({ label, shortcut, tone, pressed, disabled, onClick, children }
           className={cn(
             "grid size-11 place-items-center rounded-full transition-[background-color,transform] active:scale-95 sm:size-12 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5",
             {
-              neutral: "bg-white/8 text-foreground hover:bg-white/15",
-              off: "bg-danger/90 text-ink-0 hover:bg-danger",
-              accent: "bg-coral text-ink-0 hover:bg-coral-strong",
-              leave: "w-14 bg-danger sm:w-16 text-ink-0 hover:brightness-110",
+              neutral: "bg-cream/12 text-foreground hover:bg-cream/22",
+              off: "bg-danger text-danger-foreground hover:bg-danger",
+              accent: "bg-primary text-primary-foreground hover:bg-primary-hover",
+              leave: "w-14 bg-danger sm:w-16 text-danger-foreground hover:brightness-110",
             }[tone],
           )}
         >
@@ -66,7 +66,7 @@ function Control({ label, shortcut, tone, pressed, disabled, onClick, children }
       <TooltipContent side="top">
         {label}
         {shortcut && (
-          <kbd className="ml-2 font-mono text-xs opacity-70">{shortcut.replace("Meta", "⌘").replace("Control", "Ctrl")}</kbd>
+          <kbd className="ml-2 font-sans text-xs opacity-70">{shortcut.replace("Meta", "⌘").replace("Control", "Ctrl")}</kbd>
         )}
       </TooltipContent>
     </Tooltip>
@@ -140,10 +140,7 @@ export function CallControls({
 }) {
   const watchLabel = watchBlockedBy ?? (watching ? "Change video" : "Watch together");
   return (
-    <nav
-      aria-label="Call controls"
-      className="flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-black/40 p-1.5 shadow-[0_20px_60px_-20px_oklch(0_0_0/80%)] backdrop-blur-2xl sm:gap-2 sm:p-2"
-    >
+    <nav aria-label="Call controls" className="flex max-w-full items-center gap-1.5 rounded-full bg-night p-1.5 sm:gap-2 sm:p-2">
       <span className="flex items-center">
         <Control
           label={micOn ? "Mute" : "Unmute"}
@@ -185,7 +182,7 @@ export function CallControls({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="Share screen"
-              className="grid size-11 place-items-center rounded-full bg-white/8 text-foreground transition-colors hover:bg-white/15 sm:size-12 [&_svg]:size-5"
+              className="grid size-11 place-items-center rounded-full bg-cream/12 text-foreground transition-colors hover:bg-cream/22 sm:size-12 [&_svg]:size-5"
             >
               <MonitorUp />
             </DropdownMenuTrigger>
@@ -259,7 +256,7 @@ export function CallControls({
           <Popover>
             <PopoverTrigger
               aria-label="Send a reaction"
-              className="grid size-11 place-items-center rounded-full bg-white/8 text-foreground transition-colors hover:bg-white/15 sm:size-12 [&_svg]:size-5"
+              className="grid size-11 place-items-center rounded-full bg-cream/12 text-foreground transition-colors hover:bg-cream/22 sm:size-12 [&_svg]:size-5"
             >
               <SmilePlus />
             </PopoverTrigger>
@@ -270,7 +267,7 @@ export function CallControls({
                   type="button"
                   onClick={() => onReact(e)}
                   aria-label={`React ${e}`}
-                  className="grid size-11 place-items-center rounded-xl text-2xl transition-transform hover:scale-125 hover:bg-ink-3"
+                  className="grid size-11 place-items-center rounded-xl text-2xl transition-transform hover:bg-ink-3 active:scale-110"
                 >
                   {e}
                 </button>
@@ -299,7 +296,7 @@ export function CallControls({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="More"
-              className="grid size-11 place-items-center rounded-full bg-white/8 text-foreground transition-colors hover:bg-white/15 [&_svg]:size-5"
+              className="grid size-11 place-items-center rounded-full bg-cream/12 text-foreground transition-colors hover:bg-cream/22 [&_svg]:size-5"
             >
               <Ellipsis />
             </DropdownMenuTrigger>
@@ -363,13 +360,13 @@ export function CallControls({
               data-testid="chat-launcher"
               className={cn(
                 "relative grid size-11 place-items-center rounded-full transition-[background-color,transform] active:scale-95 sm:size-12 [&_svg]:size-5",
-                chat.open ? "bg-cream text-ink-0" : "bg-white/8 text-foreground hover:bg-white/15",
+                chat.open ? "bg-primary text-primary-foreground" : "bg-cream/12 text-foreground hover:bg-cream/22",
               )}
             >
               <MessageCircle />
               {chat.unread > 0 && !chat.open && (
                 <span
-                  className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1 text-[0.7rem] font-bold text-ink-0 ring-2 ring-ink-1"
+                  className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground ring-2 ring-night"
                   data-testid="unread-badge"
                 >
                   {chat.unread > 99 ? "99+" : chat.unread}
@@ -380,7 +377,7 @@ export function CallControls({
           <TooltipContent side="top">{chat.open ? "Close chat" : "Chat"}</TooltipContent>
         </Tooltip>
       )}
-      <span className="mx-1 h-8 w-px bg-white/10" aria-hidden />
+      <span className="mx-1 h-8 w-px bg-cream/10" aria-hidden />
       <Control label="Leave call" tone="leave" onClick={onLeave}>
         <PhoneOff />
       </Control>

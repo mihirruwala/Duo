@@ -182,13 +182,13 @@ export function InputCapture({
           <svg width="20" height="20" viewBox="0 0 24 24" className="drop-shadow">
             <path d="M3 2l7 19 2.5-7.5L20 11z" fill="var(--duo-coral)" stroke="var(--duo-ink-0)" strokeWidth="1.5" />
           </svg>
-          <span className="absolute top-4 left-4 rounded-full bg-coral px-2 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-ink-0">
+          <span className="absolute top-4 left-4 rounded-full bg-primary px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary-foreground">
             You
           </span>
         </div>
       )}
       {!focused && (
-        <span className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+        <span className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-night-2 px-3 py-1.5 text-xs font-semibold text-paper">
           Click the screen to start controlling
         </span>
       )}

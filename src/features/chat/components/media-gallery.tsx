@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- signed private / remote GIF URLs */
 import { useEffect, useState } from "react";
 import { Bookmark, Download, FileText, Loader2 } from "lucide-react";
+import { RoomStill } from "@/components/duo/room-still";
 import { toast } from "sonner";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { gifMetaSchema, isStickerId, stickerMetaSchema } from "@/shared/chat";
@@ -68,7 +69,7 @@ export function MediaGallery({ roomId, onOpen }: { roomId: string; onOpen: (item
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3" data-testid="media-gallery">
-      <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Photos & GIFs</h3>
+      <h3 className="mb-2 font-display text-xl font-extrabold">Photos & GIFs</h3>
       {data.media.length === 0 ? (
         <p className="mb-4 text-sm text-muted-foreground">Nothing shared yet.</p>
       ) : (
@@ -78,13 +79,13 @@ export function MediaGallery({ roomId, onOpen }: { roomId: string; onOpen: (item
           ))}
         </div>
       )}
-      <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Files</h3>
+      <h3 className="mb-2 font-display text-xl font-extrabold">Files</h3>
       {data.files.length === 0 ? (
         <p className="text-sm text-muted-foreground">No files yet.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {data.files.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 rounded-xl bg-ink-1/60 p-2.5">
+            <li key={f.id} className="flex items-center gap-3 rounded-xl bg-ink-3 p-2.5">
               <FileText className="size-5 shrink-0 text-violet" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{f.file_name}</span>
@@ -195,9 +196,9 @@ export function MomentsGrid({ onOpen }: { onOpen: (items: ViewerItem[], id: stri
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center" data-testid="moments-empty">
-        <Bookmark className="size-8 text-sun" aria-hidden />
-        <p className="font-bold">No Moments yet</p>
+      <div className="flex flex-1 flex-col gap-1 p-5" data-testid="moments-empty">
+        <RoomStill state="board" sizes="24rem" className="mb-3 aspect-[8/5] w-full rounded-3xl object-cover" />
+        <p className="font-display text-2xl leading-tight font-extrabold">No Moments yet</p>
         <p className="text-sm text-muted-foreground">
           <span className="[@media(hover:none)]:hidden">Hover a photo, GIF or sticker in chat</span>
           <span className="[@media(hover:hover)]:hidden">Press and hold a photo, GIF or sticker in chat</span> and tap the
@@ -217,7 +218,7 @@ export function MomentsGrid({ onOpen }: { onOpen: (items: ViewerItem[], id: stri
               type="button"
               onClick={() => void chat.toggleMoment(item.message.id).then((e) => e && toast.error(e))}
               aria-label="Remove from Moments"
-              className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-black/60 text-sun opacity-0 transition-opacity group-hover/moment:opacity-100 focus-visible:opacity-100"
+              className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-night-2 text-butter opacity-0 transition-opacity group-hover/moment:opacity-100 focus-visible:opacity-100"
             >
               <Bookmark className="size-3.5 fill-current" />
             </button>

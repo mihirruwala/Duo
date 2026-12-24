@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { DoorOpen, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { friendlyError } from "@/shared/errors";
@@ -62,7 +62,7 @@ export function RedeemInvite({ signedIn }: { signedIn: boolean }) {
   if (code === null) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-3xl font-bold">Join a room</h1>
+        <h1 className="text-5xl leading-[0.9] font-extrabold">Join a room</h1>
         <p className="text-muted-foreground">Paste the invite link or code your person sent you.</p>
         <JoinCodeForm />
       </div>
@@ -84,13 +84,10 @@ export function RedeemInvite({ signedIn }: { signedIn: boolean }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-5 text-center">
-      <span className="grid size-16 place-items-center rounded-3xl bg-duo-gradient text-ink-0" aria-hidden>
-        <DoorOpen className="size-8" />
-      </span>
+    <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-3xl font-bold">You&apos;re invited</h1>
-        <p className="mt-2 text-muted-foreground">Someone saved you a seat in their private DUO room.</p>
+        <h1 className="text-5xl leading-[0.9] font-extrabold">You&apos;re invited</h1>
+        <p className="mt-3 text-lg text-muted-foreground">Someone saved you a seat in their private DUO room.</p>
       </div>
 
       {error && (
