@@ -124,10 +124,11 @@ export const SPRITE_SVGS: Record<string, string> = {
      <path d="M14 34 Q14 8 50 8 Q86 8 86 34 V62 Q86 76 70 76 H30 Q14 76 14 62Z" fill="#ffc659" stroke="${INK}" stroke-width="9"/>
      <path d="M32 30 V54" stroke="#fff6ea" stroke-width="8" stroke-linecap="round"/>`,
   ),
+  // Pink on purpose: these keep their own colours, not the room's.
   heart: svg(
     120,
     110,
-    `<path d="M60 104 C18 74 4 48 14 28 C24 8 50 6 60 26 C70 6 96 8 106 28 C116 48 102 74 60 104Z" fill="#ea5a3d" stroke="${INK}" stroke-width="5"/>
+    `<path d="M60 104 C18 74 4 48 14 28 C24 8 50 6 60 26 C70 6 96 8 106 28 C116 48 102 74 60 104Z" fill="#ff6b8b" stroke="#1a1420" stroke-width="5"/>
      <ellipse cx="38" cy="34" rx="10" ry="6" fill="#fff" opacity=".5"/>`,
   ),
 };
