@@ -30,6 +30,19 @@ describe("draw together messages", () => {
     expect(applyDraw(s, { v: 1, t: "clear" }, true)).toEqual([]);
   });
 
+  it("erases as a stroke of its own, so undo brings the drawing back", () => {
+    const m: DrawMessage = { v: 1, t: "erase", id: "e-01", s: 1, w: 300, h: 450, p: [5, 5] };
+    expect(parseDraw(encodeDraw(m))).toEqual(m);
+    const bad = (x: unknown) => parseDraw(new TextEncoder().encode(JSON.stringify(x)));
+    expect(bad({ ...m, w: 0 })).toBeNull();
+    expect(bad({ ...m, h: 10_001 })).toBeNull();
+    let s = applyDraw([], { v: 1, t: "seg", id: "a-01", c: 3, s: 0, p: [1, 1] }, false);
+    s = applyDraw(s, m, true);
+    s = applyDraw(s, { ...m, p: [6, 6] }, true);
+    expect(s[1]).toMatchObject({ erase: { w: 300, h: 450 }, p: [5, 5, 6, 6], mine: true });
+    expect(applyDraw(s, { v: 1, t: "undo", id: "e-01" }, true).map((x) => x.id)).toEqual(["a-01"]);
+  });
+
   it("splits long strokes into messages that fit, keeping x,y pairs together", () => {
     const p = Array.from({ length: 1000 }, (_, i) => i);
     const chunks = chunkPoints(p);

@@ -114,6 +114,20 @@ test("draw together: strokes appear on both screens; undo, clear and done are sh
   await gabe.mouse.move(gbox.x + gbox.width * 0.5, gbox.y + gbox.height * 0.7, { steps: 15 });
   await gabe.mouse.up();
   await expect.poll(() => inked(hana), { timeout: 5_000 }).toBeGreaterThan(100);
+
+  // Hana rubs out the middle of Gabe's line, on both screens; undo brings it back.
+  const whole = await inked(gabe);
+  await hana.getByRole("button", { name: "Eraser" }).click();
+  await hana.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5);
+  await hana.mouse.down();
+  await hana.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5, { steps: 15 });
+  await hana.mouse.up();
+  for (const p of [hana, gabe]) {
+    await expect.poll(() => inked(p), { timeout: 5_000 }).toBeLessThan(whole * 0.97);
+    expect(await inked(p)).toBeGreaterThan(whole * 0.5);
+  }
+  await hana.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => inked(gabe), { timeout: 5_000 }).toBe(whole);
   await hana.getByRole("button", { name: "Clear for both" }).click();
   await expect.poll(() => inked(gabe), { timeout: 5_000 }).toBe(0);
 
