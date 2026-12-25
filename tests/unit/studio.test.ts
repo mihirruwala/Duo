@@ -102,6 +102,53 @@ describe("face filters draw their props at the anchors", () => {
   });
 });
 
+describe("filters that react to your mouth", () => {
+  const face = (gap: number) =>
+    poseFrom(
+      landmarks({
+        33: [0.4, 0.5],
+        263: [0.6, 0.5],
+        1: [0.5, 0.6],
+        10: [0.5, 0.35],
+        152: [0.5, 0.8],
+        13: [0.5, 0.7],
+        14: [0.5, 0.7 + gap],
+      }),
+      1000,
+      1000,
+    )!;
+  const sprite = { width: 300, height: 400 } as ImageBitmap;
+  const sprites = new Proxy({}, { get: () => sprite }) as Record<string, ImageBitmap>;
+  /** Every circle drawn, plus how many pictures. */
+  const draw = (filter: "elephant" | "cooker", gap: number) => {
+    const arcs: number[][] = [];
+    let images = 0;
+    const c = new Proxy({ arc: (...a: number[]) => arcs.push(a), drawImage: () => images++ } as Record<string, unknown>, {
+      get: (o, k) => o[k as string] ?? (() => {}),
+      set: () => true,
+    });
+    drawFaceFilter(c as unknown as OffscreenCanvasRenderingContext2D, filter, face(gap), sprites, 0, {
+      w: 1000,
+      h: 1000,
+      sofa: null,
+    });
+    return { arcs, images };
+  };
+
+  it("the elephant has two ears, and its trunk goes up", () => {
+    const [shut, open] = [draw("elephant", 0), draw("elephant", 0.09)];
+    expect(shut.images).toBe(2);
+    const tip = (d: typeof shut) => d.arcs.at(-1)![1]!;
+    expect(tip(open)).toBeLessThan(tip(shut) - 100);
+  });
+
+  it("the cooker blows more steam", () => {
+    const widest = (d: ReturnType<typeof draw>) => Math.max(...d.arcs.map((a) => Math.abs(a[0]!)));
+    expect(draw("cooker", 0).images).toBe(2);
+    expect(widest(draw("cooker", 0.09))).toBeGreaterThan(widest(draw("cooker", 0)) * 3);
+  });
+});
+
 describe("studio config", () => {
   it("only computes what the look needs", () => {
     expect(studioNeeds({ ...DEFAULT_STUDIO, sofa: null })).toEqual({ segmentation: false, landmarks: false, effect: 0 });

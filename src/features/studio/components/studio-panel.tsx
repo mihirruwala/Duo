@@ -35,6 +35,7 @@ const TABS: { id: Tab; label: string }[] = [
 const FACE_EMOJI: Partial<Record<FaceFilterId, string>> = {
   dog: "🐶",
   cat: "🐱",
+  elephant: "🐘",
   sunglasses: "🕶️",
   "big-glasses": "👀",
   crown: "👑",
@@ -160,7 +161,7 @@ export function StudioPanel({
                   </Option>
                   {FACE_FILTERS.filter((f) => f.category === tab).map((f) => (
                     <Option key={f.id} label={f.label} selected={config.face === f.id} onClick={() => set({ face: f.id })}>
-                      {f.category === "duo" ? <PropArt id={f.id} /> : <span className="text-3xl">{FACE_EMOJI[f.id]}</span>}
+                      {FACE_EMOJI[f.id] ? <span className="text-3xl">{FACE_EMOJI[f.id]}</span> : <PropArt id={f.id} />}
                     </Option>
                   ))}
                 </>

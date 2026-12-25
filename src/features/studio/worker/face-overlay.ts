@@ -118,8 +118,124 @@ export function drawFaceFilter(
   }
   if (filter === "cushion") return drawCushion(ctx, pose, stage.sofa);
   if (filter === "tin-can") return drawTinCan(ctx, pose, sprites["tin-can"], time, stage);
+  if (filter === "elephant") return drawElephant(ctx, pose, sprites["elephant-ear"], time);
+  if (filter === "cooker") return drawCooker(ctx, pose, sprites.cooker, sprites["cooker-whistle"], time);
   if (filter === "hearts") return drawHearts(ctx, pose, sprites.heart, time);
   if (filter === "confetti") return drawConfetti(ctx, pose, time);
+}
+
+/** Ears that flap and a trunk that swings. Open your mouth and the trunk goes up. */
+function drawElephant(ctx: OffscreenCanvasRenderingContext2D, pose: FacePose, ear: ImageBitmap | undefined, time: number) {
+  if (!ear) return;
+  const { d } = pose;
+  ctx.save();
+  ctx.translate(pose.anchors.eyes.x, pose.anchors.eyes.y);
+  ctx.rotate(pose.angle);
+  const flap = 0.86 + 0.14 * Math.sin(time * 3) - 0.12 * pose.mouth;
+  const [w, h] = [d * 1.75, (d * 1.75 * ear.height) / ear.width];
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(side * d * 0.86, d * 0.05);
+    // The art is a left ear, hinged on its right edge.
+    ctx.scale(-side * flap, 1);
+    ctx.drawImage(ear, -w, -h * 0.5, w, h);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // The trunk: discs along a line that bends a little more at every step.
+  ctx.save();
+  ctx.translate(pose.anchors.nose.x, pose.anchors.nose.y);
+  ctx.rotate(pose.angle);
+  const steps = 26;
+  const bend = Math.sin(time * 1.7) * 0.022 * (1 - pose.mouth) + 0.02 + pose.mouth * 0.115;
+  const discs: { x: number; y: number; r: number; a: number }[] = [];
+  let [x, y, a] = [0, -d * 0.06, Math.PI / 2];
+  for (let i = 0; i <= steps; i++) {
+    const k = i / steps;
+    discs.push({ x, y, a, r: d * (0.29 - 0.13 * k) });
+    x += Math.cos(a) * d * 0.07;
+    y += Math.sin(a) * d * 0.07;
+    a -= bend * (0.4 + 1.2 * k);
+  }
+  const edge = d * 0.04;
+  for (const [grow, fill] of [
+    [edge, INK],
+    [0, "#8fa3b8"],
+  ] as const) {
+    ctx.fillStyle = fill;
+    for (const c of discs) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.r + grow, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.strokeStyle = "#6f859c";
+  ctx.lineWidth = d * 0.03;
+  ctx.lineCap = "round";
+  for (let i = 4; i < steps - 1; i += 3) {
+    const c = discs[i]!;
+    ctx.beginPath();
+    ctx.arc(c.x - Math.cos(c.a) * c.r * 0.6, c.y - Math.sin(c.a) * c.r * 0.6, c.r * 0.85, c.a - 0.6, c.a + 0.6);
+    ctx.stroke();
+  }
+  const tip = discs[steps]!;
+  ctx.fillStyle = INK;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(tip.x - Math.sin(tip.a) * s * tip.r * 0.38, tip.y + Math.cos(tip.a) * s * tip.r * 0.38, tip.r * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** A pressure cooker for a hat. It simmers while you listen, and blows its whistle when you open your mouth. */
+function drawCooker(
+  ctx: OffscreenCanvasRenderingContext2D,
+  pose: FacePose,
+  pot: ImageBitmap | undefined,
+  whistle: ImageBitmap | undefined,
+  time: number,
+) {
+  if (!pot || !whistle) return;
+  const { d, mouth } = pose;
+  const w = d * 2.7;
+  const h = (w * pot.height) / pot.width;
+  const boil = Math.min(1, mouth * 2.2);
+  ctx.save();
+  ctx.translate(pose.anchors.forehead.x, pose.anchors.forehead.y);
+  ctx.rotate(pose.angle + Math.sin(time * 41) * 0.022 * boil);
+  ctx.translate(0, d * 0.3);
+  const top = -h * 0.85;
+  // Steam goes out to both sides, so you still see it when your head is near the top of the picture.
+  const puffs = 14;
+  for (let i = 0; i < puffs; i++) {
+    const phase = (time * (0.35 + 0.75 * boil) + i / puffs) % 1;
+    const side = i % 2 ? 1 : -1;
+    const reach = 0.25 + 1.75 * boil;
+    const r = d * (0.09 + 0.3 * phase) * (0.55 + 0.6 * boil);
+    ctx.globalAlpha = (0.25 + 0.6 * boil) * Math.sin(Math.PI * Math.min(1, phase + 0.12));
+    ctx.fillStyle = "#fff6ea";
+    ctx.beginPath();
+    ctx.arc(
+      side * phase * reach * d,
+      top - d * (0.12 + phase * 0.42) + Math.sin(i * 2.4 + time * 2) * d * 0.06,
+      r,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const ww = d * 0.52;
+  const wh = (ww * whistle.height) / whistle.width;
+  ctx.save();
+  ctx.translate(0, top + d * 0.08 - boil * d * (0.1 + 0.05 * Math.sin(time * 37)));
+  ctx.rotate(Math.sin(time * 29) * 0.14 * boil);
+  ctx.drawImage(whistle, -ww / 2, -wh, ww, wh);
+  ctx.restore();
+  ctx.drawImage(pot, -w / 2, -h, w, h);
+  ctx.restore();
 }
 
 function drawHearts(ctx: OffscreenCanvasRenderingContext2D, pose: FacePose, heart: ImageBitmap | undefined, time: number) {

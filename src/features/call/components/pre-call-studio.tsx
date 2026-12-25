@@ -171,8 +171,8 @@ export function PreCallStudio({
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-2 pb-12 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
-      <section aria-label="Camera preview" className="flex flex-col gap-4">
+    <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-2 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <section aria-label="Camera preview" className="flex min-w-0 flex-col gap-4">
         {partnerName && presence && onKnock && (
           <PresenceBanner
             partnerName={partnerName}
@@ -182,11 +182,12 @@ export function PreCallStudio({
             joining={joining}
           />
         )}
-        <div className="relative aspect-video overflow-hidden rounded-[1.75rem] bg-ink-1">
+        {/* Beside the join card, the picture is as tall as the card. */}
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-ink-1 sm:aspect-video lg:aspect-auto lg:min-h-72 lg:flex-1">
           {video ? (
-            <LocalVideo track={video} />
+            <LocalVideo track={video} className="absolute inset-0" />
           ) : (
-            <div className="grid h-full place-items-center">
+            <div className="absolute inset-0 grid place-items-center pb-16">
               <div className="flex flex-col items-center gap-3 px-6 text-center">
                 <DuoAvatar name={myName} hue={myHue} size="xl" face />
                 <p className="text-sm text-muted-foreground">

@@ -15,6 +15,8 @@ import {
   zoneAbbreviation,
   sharedWindows,
   minuteLabel,
+  minutesUntil,
+  momentNote,
 } from "@/features/landing/time/zones";
 
 const K = MUMBAI.tz;
@@ -45,6 +47,7 @@ describe("offsets come from the tz database, not constants", () => {
     expect(formatDuration(630)).toBe("10 h 30 m");
     expect(formatDuration(570)).toBe("9 h 30 m");
     expect(formatDuration(600)).toBe("10 h");
+    expect(formatDuration(45)).toBe("45 min");
   });
 });
 
@@ -119,6 +122,28 @@ describe("everything else", () => {
     expect(phaseOf(19)).toBe("dusk");
     expect(phaseOf(23)).toBe("night");
     expect(phaseOf(-1)).toBe("night");
+  });
+});
+
+describe("momentNote", () => {
+  it("counts to the next hour across a clock change", () => {
+    // 11 pm on 13 March 2027 in Toronto; the clocks jump at 2 am, so 7 am is 7 hours away, not 8.
+    expect(minutesUntil(at("2027-03-14T04:00:00Z"), T, 7)).toBe(420);
+    expect(minutesUntil(at("2026-11-28T02:00:00Z"), T, 0)).toBe(180);
+  });
+  it("says something true and different through the day", () => {
+    const day = Array.from({ length: 24 }, (_, h) => momentNote(at("2026-11-28T00:00:00Z") + h * 3600_000));
+    expect(new Set(day.map((n) => n.detail)).size).toBe(24);
+    expect(new Set(day.map((n) => n.title)).size).toBeGreaterThan(7);
+    // 7:30 pm in Mumbai, 9 am in Toronto
+    expect(momentNote(at("2026-11-28T14:00:00Z"))).toEqual({
+      title: "Call now. Toronto is having coffee, Mumbai is home.",
+      detail: "You have 4 h 30 m before it's midnight in Mumbai.",
+    });
+    expect(momentNote(at("2026-11-28T18:00:00Z")).title).toBe("Quick, Mumbai is nearly in bed.");
+    expect(momentNote(at("2026-11-28T22:00:00Z")).detail).toBe(
+      "Leave a voice note. It gets heard in about 3 h 30 m, when it's 8:30 pm in Toronto.",
+    );
   });
 });
 

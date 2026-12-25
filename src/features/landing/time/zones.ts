@@ -109,6 +109,7 @@ export function formatDuration(minutes: number): string {
   const m = Math.abs(minutes);
   const h = Math.floor(m / 60);
   const r = m % 60;
+  if (!h) return `${r} min`;
   return r ? `${h} h ${r} m` : `${h} h`;
 }
 
@@ -192,6 +193,45 @@ export function awakeOverlap(at: Date | number, a: string, b: string, wake = 7, 
     if (end > start && (!best || end - start > best.end - best.start)) best = { start, end };
   }
   return best;
+}
+
+/** Whole minutes from `at` until the clocks in `tz` next read `hour`:00 (0 = midnight). */
+export function minutesUntil(at: number, tz: string, hour: number): number {
+  const p = zonedParts(at, tz);
+  const today = { year: p.year, month: p.month, day: p.day, hour, minute: 0 };
+  const first = zonedToInstant(today, tz);
+  return Math.round(((first > at ? first : zonedToInstant(nextDay(today), tz)) - at) / 60_000);
+}
+
+/** What this particular moment is like for the two of them. Awake = 7 am to midnight. */
+export function momentNote(at: number, wake = 7): { title: string; detail: string } {
+  const [m, t] = [localHour(at, MUMBAI.tz), localHour(at, TORONTO.tz)];
+  const asleep = m < wake ? MUMBAI : t < wake ? TORONTO : null;
+  if (asleep) {
+    const other = asleep === MUMBAI ? TORONTO : MUMBAI;
+    const left = minutesUntil(at, asleep.tz, wake);
+    const up = clockFace(at + left * 60_000, other.tz);
+    return {
+      title:
+        left <= 60
+          ? `${asleep.name} wakes up soon.`
+          : left > (wake - 1) * 60
+            ? `${asleep.name} has only just gone to bed.`
+            : `${asleep.name} is probably asleep.`,
+      detail: `Leave a voice note. It gets heard in about ${formatDuration(left)}, when it's ${up.time} ${up.period} in ${other.name}.`,
+    };
+  }
+  // Whoever reaches midnight first ends the call.
+  const [first, left] = [MUMBAI, TORONTO]
+    .map((c) => [c, minutesUntil(at, c.tz, 0)] as const)
+    .reduce((a, b) => (b[1] < a[1] ? b : a));
+  const other = first === MUMBAI ? TORONTO : MUMBAI;
+  const hour = localHour(at, other.tz);
+  const theirs = hour < 9 ? "is just up" : hour < 11.5 ? "is having coffee" : hour < 14 ? "is at lunch" : "has the afternoon";
+  return {
+    title: left <= 60 ? `Quick, ${first.name} is nearly in bed.` : `Call now. ${other.name} ${theirs}, ${first.name} is home.`,
+    detail: `You have ${formatDuration(left)} before it's midnight in ${first.name}.`,
+  };
 }
 
 function nextDay(w: WallTime): WallTime {

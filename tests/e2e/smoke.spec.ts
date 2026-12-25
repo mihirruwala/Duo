@@ -31,10 +31,8 @@ test("landing clocks and the shared-hours tool use real time zones", async ({ pa
 
   const time = page.locator("section", { has: page.locator("#hours") });
   await time.getByRole("slider").scrollIntoViewIfNeeded();
-  await expect(time).toContainText("Mumbai is 10 h 30 m ahead");
-  await expect(time).toContainText("10 h awake together");
-  await expect(time).toContainText("5:30 pm to midnight in Mumbai");
-  await expect(time).toContainText("You're both likely awake");
+  await expect(time).toContainText("Call now. Mumbai is just up, Toronto is home.");
+  await expect(time).toContainText("You have 3 h before it's midnight in Toronto.");
 
   // The calendar: by keyboard to 1 July 2027. Noon in Mumbai is then 2:30 am in Toronto (EDT).
   await time.getByRole("button", { name: "Sat 28 Nov" }).click();
@@ -44,9 +42,9 @@ test("landing clocks and the shared-hours tool use real time zones", async ({ pa
   await time.getByRole("button", { name: /^Thursday,? 1 July 2027/ }).click();
   await expect(time.getByRole("group", { name: "Choose a day" })).toBeHidden();
   await time.getByRole("slider").fill("720");
-  await expect(time).toContainText("9 h 30 m ahead");
   await expect(time).toContainText("2:30 am");
   await expect(time).toContainText("Toronto is probably asleep");
+  await expect(time).toContainText("in about 4 h 30 m, when it's 4:30 pm in Mumbai");
   // Arrow keys move the time a quarter of an hour.
   await time.getByRole("slider").press("ArrowRight");
   await expect(time).toContainText("12:15 pm");
@@ -64,6 +62,10 @@ test("landing demos work: film, messages", async ({ page }) => {
   await expect(film).toHaveAttribute("aria-valuetext", "1:05");
   await page.getByRole("button", { name: "Play for both" }).click();
   await expect(page.getByRole("button", { name: "Pause for both" })).toBeVisible();
+  await page.getByRole("button", { name: "Play the voice note" }).click();
+  await expect(page.getByRole("button", { name: "Pause the voice note" })).toBeVisible();
+  // It really plays, to the end.
+  await expect(page.getByRole("button", { name: "Play the voice note" })).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: "Love this message" }).click();
   await expect(page.getByRole("button", { name: "Love this message" })).toHaveAttribute("aria-pressed", "true");
 });

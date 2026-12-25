@@ -100,6 +100,30 @@ export const SPRITE_SVGS: Record<string, string> = {
      <path d="M196 470 Q280 548 364 470" stroke="${INK}" stroke-width="18" fill="none" stroke-linecap="round"/>
      <circle cx="112" cy="420" r="26" fill="#ea5a3d"/><circle cx="448" cy="420" r="26" fill="#ea5a3d"/>`,
   ),
+  "elephant-ear": svg(
+    300,
+    400,
+    `<path d="M285 120 C250 20 120 -5 55 60 C-5 125 5 260 60 340 C105 400 170 390 195 330 C215 285 250 280 278 262 Q302 195 285 120Z" fill="#8fa3b8" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+     <path d="M262 140 C225 65 135 50 88 98 C48 145 55 245 95 305 C125 345 155 335 172 295 C190 250 225 245 256 236 Q270 190 262 140Z" fill="#e9a7a0"/>`,
+  ),
+  cooker: svg(
+    460,
+    270,
+    `<path d="M20 168 H120 V208 H36 Q20 208 20 188Z M440 168 H340 V208 H424 Q440 208 440 188Z" fill="#3a1a22" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
+     <path d="M78 150 H382 V222 Q382 258 340 258 H120 Q78 258 78 222Z" fill="#d6d1ca" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+     <path d="M104 176 V216 Q104 234 122 236" stroke="#fff6ea" stroke-width="13" fill="none" stroke-linecap="round"/>
+     <path d="M356 176 V218 Q354 235 334 238" stroke="#a89f96" stroke-width="12" fill="none" stroke-linecap="round"/>
+     <path d="M88 126 Q110 66 230 62 Q350 66 372 126Z" fill="#e7e2db" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+     <rect x="62" y="122" width="336" height="36" rx="16" fill="#ea5a3d" stroke="${INK}" stroke-width="10"/>
+     <rect x="214" y="38" width="32" height="32" fill="#a89f96" stroke="${INK}" stroke-width="8"/>`,
+  ),
+  "cooker-whistle": svg(
+    100,
+    110,
+    `<rect x="38" y="66" width="24" height="40" fill="#a89f96" stroke="${INK}" stroke-width="8"/>
+     <path d="M14 34 Q14 8 50 8 Q86 8 86 34 V62 Q86 76 70 76 H30 Q14 76 14 62Z" fill="#ffc659" stroke="${INK}" stroke-width="9"/>
+     <path d="M32 30 V54" stroke="#fff6ea" stroke-width="8" stroke-linecap="round"/>`,
+  ),
   heart: svg(
     120,
     110,

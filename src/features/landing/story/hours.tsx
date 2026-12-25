@@ -7,9 +7,9 @@ import { useNow } from "../time/use-now";
 import {
   clockFace,
   differenceMinutes,
-  formatDuration,
   localHour,
   minuteLabel,
+  momentNote,
   MUMBAI,
   sharedWindows,
   shortDate,
@@ -64,9 +64,8 @@ export function HoursCard({ onHours }: { onHours: (mumbai: number, toronto: numb
       at,
       lead,
       skipped: p.hour * 60 + p.minute !== state.minutes,
-      ahead: differenceMinutes(at, MUMBAI.tz, TORONTO.tz),
       windows: sharedWindows(differenceMinutes(at, lead.tz, other.tz), WAKE * 60, 1440),
-      asleep: [MUMBAI, TORONTO].filter((c) => localHour(at, c.tz) < WAKE),
+      note: momentNote(at, WAKE),
     };
   }, [state]);
 
@@ -75,7 +74,6 @@ export function HoursCard({ onHours }: { onHours: (mumbai: number, toronto: numb
   }, [view, onHours]);
 
   if (!state || !view) return <div className="h-[23rem]" />;
-  const total = view.windows.reduce((s, [a, b]) => s + b - a, 0);
   return (
     <div className="mt-4">
       <fieldset className="grid grid-cols-2 gap-2">
@@ -131,6 +129,11 @@ export function HoursCard({ onHours }: { onHours: (mumbai: number, toronto: numb
         />
       </div>
 
+      <p className="mt-1 flex items-center gap-2 text-sm">
+        <span className="h-3 w-6 rounded-full border-2 border-inkwell bg-butter" aria-hidden />
+        You&rsquo;re both awake
+      </p>
+
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -166,18 +169,11 @@ export function HoursCard({ onHours }: { onHours: (mumbai: number, toronto: numb
       )}
 
       <div className={cn("mt-4 leading-relaxed", open && "hidden")} aria-live="polite">
-        <p className="text-lg font-bold">
-          {view.asleep.length === 0
-            ? "You're both likely awake. Good time to call."
-            : view.asleep.length === 2
-              ? "You're both probably asleep."
-              : `${view.asleep[0]!.name} is probably asleep. Leave a voice note.`}
-        </p>
+        <p className="text-lg font-bold">{view.note.title}</p>
         <p>
           {view.skipped &&
             `The clocks go forward in ${view.lead.name}, so that time is skipped. This is the moment right after. `}
-          Mumbai is {formatDuration(view.ahead)} ahead. The yellow hours suit you both: {formatDuration(total)} awake together,{" "}
-          {view.windows.map(([a, b]) => `${minuteLabel(a)} to ${minuteLabel(b)}`).join(" and ")} in {view.lead.name}.
+          {view.note.detail}
         </p>
       </div>
     </div>

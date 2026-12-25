@@ -79,21 +79,24 @@ export function FilmCard({ onTime }: { onTime: (seconds: number) => void }) {
   );
 }
 
-const WAVE = [6, 11, 18, 9, 15, 22, 26, 14, 8, 19, 24, 12, 7, 16, 21, 10, 13, 25, 17, 9];
-const NOTE_SECONDS = 14;
+/** The loudness of the real recording, in 20 steps. */
+const WAVE = [8, 13, 19, 21, 26, 19, 24, 19, 14, 18, 13, 9, 7, 8, 18, 14, 7, 6, 7, 8];
+const NOTE_SECONDS = 2.9;
 
 /** A night's worth of messages. Play the note, love the reply; nothing is sent. */
 export function NotesCard() {
+  const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);
   const [loved, setLoved] = useState(false);
-  const done = t >= NOTE_SECONDS;
-  const running = playing && !done;
   useEffect(() => {
-    if (!running) return;
-    const i = setInterval(() => setT((x) => Math.min(NOTE_SECONDS, x + 0.1)), 100);
-    return () => clearInterval(i);
-  }, [running]);
+    if (!playing) return;
+    let raf = requestAnimationFrame(function tick() {
+      setT(audio.current?.currentTime ?? 0);
+      raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
   return (
     <>
       <p className="mt-4 leading-relaxed">
@@ -101,16 +104,24 @@ export function NotesCard() {
       </p>
       <div className="mt-5 flex flex-col gap-2">
         <div className="flex w-fit items-center gap-3 self-end rounded-[1.25rem] rounded-br-md bg-mumbai py-2 pr-4 pl-2">
+          <audio
+            ref={audio}
+            src="/story/voice-note.m4a"
+            preload="none"
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setT(0)}
+          />
           <button
             type="button"
             onClick={() => {
-              if (done) setT(0);
-              setPlaying(!running);
+              if (playing) audio.current?.pause();
+              else void audio.current?.play().catch(() => setPlaying(false));
             }}
-            aria-label={running ? "Pause the example voice note" : "Play the example voice note (silent)"}
+            aria-label={playing ? "Pause the voice note" : "Play the voice note"}
             className="grid size-11 shrink-0 place-items-center rounded-full bg-inkwell text-paper"
           >
-            {running ? (
+            {playing ? (
               <Pause className="size-4 fill-current" aria-hidden />
             ) : (
               <Play className="ml-0.5 size-4 fill-current" aria-hidden />
@@ -125,12 +136,10 @@ export function NotesCard() {
               />
             ))}
           </span>
-          <span className="text-sm tabular-nums">{stamp(t > 0 ? t : NOTE_SECONDS)}</span>
+          <span className="text-sm tabular-nums">{stamp(t > 0 ? t : Math.round(NOTE_SECONDS))}</span>
         </div>
         <div className="flex items-center gap-2">
-          <p className="rounded-[1.25rem] rounded-bl-md bg-toronto px-4 py-2.5 leading-snug">
-            heard it on the streetcar and laughed out loud
-          </p>
+          <p className="rounded-[1.25rem] rounded-bl-md bg-toronto px-4 py-2.5 leading-snug">hahahaha told you i was right</p>
           <button
             type="button"
             aria-pressed={loved}
